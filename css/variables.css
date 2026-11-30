@@ -1,0 +1,109 @@
+/* =========================================================================
+   EL PORRONET · VARIABLES DE DISSENY (design tokens)
+   -------------------------------------------------------------------------
+   Aquest és l'ÚNIC fitxer que cal tocar per canviar l'aspecte de la web:
+   colors, tipografies, mides, arrodoniments, ombres i animacions.
+   Totes les altres fulles d'estil fan servir aquestes variables.
+   ========================================================================= */
+
+:root {
+  /* ---------- Paleta corporativa ---------- */
+  --color-groc: #ffc914;
+  --color-taronja: #ff7518;          /* taronja carbassa */
+  --color-vermell: #d62828;
+  --color-negre: #111111;
+  --color-blanc: #ffffff;
+
+  /* Variants derivades (tons suaus i foscos) */
+  --color-groc-suau: #fff4c7;
+  --color-taronja-suau: #ffe3cf;
+  --color-vermell-fosc: #9e1b1b;
+  --color-negre-suau: #1e1e1e;
+  --color-gris: #6b6b6b;
+
+  /* ---------- Assignació de colors per funció ---------- */
+  --color-fons: var(--color-blanc);
+  --color-fons-alt: var(--color-groc-suau);
+  --color-fons-fosc: var(--color-negre);
+  --color-text: var(--color-negre);
+  --color-text-suau: #3d3d3d;
+  --color-text-invers: var(--color-blanc);
+  --color-primari: var(--color-taronja);
+  --color-secundari: var(--color-vermell);
+  --color-accent: var(--color-groc);
+  --color-enllac: var(--color-vermell);
+  --color-enllac-hover: var(--color-taronja);
+  --color-vora: var(--color-negre);
+
+  /* Menú / capçalera */
+  --menu-fons: var(--color-negre);
+  --menu-text: var(--color-blanc);
+  --menu-text-actiu: var(--color-groc);
+  --menu-subratllat: var(--color-taronja);
+
+  /* Peu de pàgina */
+  --peu-fons: var(--color-negre);
+  --peu-text: var(--color-blanc);
+
+  /* Degradat festiu (franges de capçalera, botons, separadors) */
+  --degradat-festiu: linear-gradient(90deg,
+      var(--color-groc) 0%, var(--color-taronja) 50%, var(--color-vermell) 100%);
+  --degradat-hero: linear-gradient(100deg,
+      rgba(17, 17, 17, .92) 0%, rgba(17, 17, 17, .75) 40%, rgba(17, 17, 17, .15) 100%);
+
+  /* ---------- Tipografia ---------- */
+  --font-titols: "Luckiest Guy", "Bangers", "Impact", system-ui, sans-serif;
+  --font-text: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  --mida-text-base: 1rem;            /* 16px */
+  --mida-text-petit: .875rem;
+  --mida-text-gran: 1.125rem;
+  --mida-h1: clamp(2.4rem, 6vw, 4.6rem);
+  --mida-h2: clamp(1.9rem, 4vw, 3rem);
+  --mida-h3: clamp(1.25rem, 2.2vw, 1.6rem);
+  --alcada-linia: 1.6;
+  --espaiat-titols: .03em;
+
+  /* ---------- Espais i mides ---------- */
+  --amplada-max: 1180px;
+  --espai-xs: .25rem;
+  --espai-s: .5rem;
+  --espai-m: 1rem;
+  --espai-l: 2rem;
+  --espai-xl: 4rem;
+  --espai-seccio: clamp(3.5rem, 8vw, 6.5rem);
+  --alcada-capcalera: 72px;
+
+  /* ---------- Marcs, arrodoniments i ombres ---------- */
+  --gruix-vora: 3px;
+  --radi-s: 6px;
+  --radi-m: 14px;
+  --radi-l: 24px;
+  --radi-rodo: 999px;
+  --ombra-cartoon: 6px 6px 0 var(--color-negre);   /* estil "còmic" */
+  --ombra-cartoon-hover: 9px 9px 0 var(--color-negre);
+  --ombra-suau: 0 10px 30px rgba(0, 0, 0, .18);
+
+  /* ---------- Línia cronològica ---------- */
+  --timeline-amplada-targeta: 290px;
+  --timeline-separacio: 2.2rem;
+  --timeline-gruix-linia: 8px;
+  --timeline-alcada: 640px;
+  --timeline-color-linia: var(--degradat-festiu);
+  --timeline-targeta-fons: var(--color-blanc);
+  --timeline-targeta-premi: var(--color-groc);
+  --timeline-targeta-oficial: var(--color-taronja-suau);
+
+  /* ---------- Diàlegs i galeria ---------- */
+  --dialeg-amplada: 920px;
+  --dialeg-fons: var(--color-blanc);
+  --cortina-fons: rgba(17, 17, 17, .82);
+  --galeria-fons: rgba(0, 0, 0, .95);
+
+  /* ---------- Animacions ---------- */
+  --durada-rapida: 160ms;
+  --durada-mitjana: 320ms;
+  --durada-lenta: 700ms;
+  --corba: cubic-bezier(.2, .8, .2, 1);
+  --corba-rebot: cubic-bezier(.34, 1.56, .64, 1);
+}

@@ -1,0 +1,107 @@
+/* =========================================================================
+   EL PORRONET · ESTILS BASE
+   Reset suau, tipografia i utilitats. Els valors venen de variables.css
+   ========================================================================= */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--alcada-capcalera) + 12px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--mida-text-base);
+  line-height: var(--alcada-linia);
+  color: var(--color-text);
+  background: var(--color-fons);
+  overflow-x: hidden;
+}
+
+img, svg { max-width: 100%; display: block; }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-titols);
+  font-weight: 400;
+  letter-spacing: var(--espaiat-titols);
+  line-height: 1.1;
+  margin: 0 0 var(--espai-m);
+}
+h1 { font-size: var(--mida-h1); }
+h2 { font-size: var(--mida-h2); }
+h3 { font-size: var(--mida-h3); }
+
+p { margin: 0 0 var(--espai-m); }
+
+a {
+  color: var(--color-enllac);
+  text-underline-offset: 3px;
+  transition: color var(--durada-rapida) var(--corba);
+}
+a:hover { color: var(--color-enllac-hover); }
+
+button { font: inherit; cursor: pointer; }
+
+:focus-visible {
+  outline: 3px solid var(--color-taronja);
+  outline-offset: 3px;
+}
+
+.contenidor {
+  width: 100%;
+  max-width: var(--amplada-max);
+  margin-inline: auto;
+  padding-inline: var(--espai-m);
+}
+
+.visualment-amagat {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.salta-contingut {
+  position: absolute;
+  left: var(--espai-m);
+  top: -100px;
+  z-index: 1000;
+  background: var(--color-groc);
+  color: var(--color-negre);
+  padding: var(--espai-s) var(--espai-m);
+  border: var(--gruix-vora) solid var(--color-negre);
+  border-radius: var(--radi-s);
+  font-weight: 800;
+}
+.salta-contingut:focus { top: var(--espai-s); }
+
+.avis-noscript {
+  position: fixed; inset: auto 0 0 0;
+  margin: 0; padding: var(--espai-m);
+  background: var(--color-vermell); color: var(--color-blanc);
+  text-align: center; font-weight: 800; z-index: 2000;
+}
+
+/* Animació d'aparició en fer scroll */
+.apareix {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity var(--durada-lenta) var(--corba), transform var(--durada-lenta) var(--corba);
+}
+.apareix.es-visible { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .apareix { opacity: 1; transform: none; }
+}

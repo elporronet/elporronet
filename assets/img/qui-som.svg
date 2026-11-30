@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 680" role="img" aria-label="Taller de la comparsa El Porronet preparant disfresses i carrossa">
+  <defs>
+    <linearGradient id="fonsTaller" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff4c7"/>
+      <stop offset="1" stop-color="#ffe3cf"/>
+    </linearGradient>
+    <pattern id="tela" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(20)">
+      <rect width="24" height="24" fill="#ffc914"/>
+      <circle cx="12" cy="12" r="5" fill="#d62828"/>
+    </pattern>
+  </defs>
+
+  <!-- Fons del local -->
+  <rect width="800" height="680" fill="url(#fonsTaller)"/>
+  <rect y="520" width="800" height="160" fill="#111111"/>
+  <rect y="514" width="800" height="8" fill="#ff7518"/>
+
+  <!-- Banderoles al sostre del local -->
+  <path d="M-10 60 Q 400 150 810 50" fill="none" stroke="#111111" stroke-width="4"/>
+  <g stroke="#111111" stroke-width="3" stroke-linejoin="round">
+    <polygon points="70,74 115,82 88,128" fill="#d62828"/>
+    <polygon points="175,92 220,98 195,144" fill="#ffc914"/>
+    <polygon points="280,103 325,106 302,154" fill="#ff7518"/>
+    <polygon points="385,107 430,107 408,155" fill="#ffffff"/>
+    <polygon points="490,104 535,100 515,149" fill="#d62828"/>
+    <polygon points="595,94 640,86 622,136" fill="#ffc914"/>
+    <polygon points="700,76 745,65 730,116" fill="#ff7518"/>
+  </g>
+
+  <!-- Pòster emmarcat amb l'any 1995 -->
+  <g transform="translate(70 155)">
+    <rect width="145" height="175" rx="10" fill="#ffffff" stroke="#111111" stroke-width="5"/>
+    <rect x="14" y="14" width="117" height="95" rx="6" fill="#111111"/>
+    <!-- Petit porró al pòster -->
+    <path d="M82 86 L104 42 L108 45 L88 90 Z" fill="#ffc914"/>
+    <circle cx="68" cy="78" r="22" fill="#ff7518"/>
+    <rect x="62" y="42" width="12" height="18" fill="#ffffff"/>
+    <rect x="22" y="125" width="100" height="12" rx="6" fill="#d62828"/>
+    <rect x="36" y="146" width="72" height="10" rx="5" fill="#ffc914"/>
+  </g>
+
+  <!-- Estructura de carrossa en construcció -->
+  <g transform="translate(330 185)">
+    <!-- Màscara gegant a mig pintar -->
+    <path d="M55 120 C 65 20, 315 20, 325 120 C 335 200, 260 235, 190 205 C 120 235, 45 200, 55 120 Z"
+          fill="#ff7518" stroke="#111111" stroke-width="6"/>
+    <path d="M190 45 C 260 45, 318 75, 325 120 C 332 180, 275 215, 190 205 Z"
+          fill="#ffc914" stroke="#111111" stroke-width="6"/>
+    <ellipse cx="135" cy="120" rx="30" ry="20" fill="#111111"/>
+    <ellipse cx="245" cy="120" rx="30" ry="20" fill="#111111"/>
+    <path d="M145 168 Q 190 198 235 168" fill="none" stroke="#111111" stroke-width="8" stroke-linecap="round"/>
+    <!-- Corona / plomes -->
+    <path d="M165 44 L190 -22 L215 44 Z" fill="#d62828" stroke="#111111" stroke-width="5"/>
+    <path d="M110 56 L115 -5 L155 46 Z" fill="#ffc914" stroke="#111111" stroke-width="5"/>
+    <path d="M270 56 L265 -5 L225 46 Z" fill="#ffffff" stroke="#111111" stroke-width="5"/>
+
+    <!-- Bastida i plataforma -->
+    <rect x="10" y="225" width="370" height="85" rx="12" fill="url(#tela)" stroke="#111111" stroke-width="6"/>
+    <rect x="10" y="225" width="370" height="24" rx="8" fill="#111111"/>
+    <circle cx="85" cy="325" r="30" fill="#111111" stroke="#ffc914" stroke-width="6"/>
+    <circle cx="305" cy="325" r="30" fill="#111111" stroke="#ffc914" stroke-width="6"/>
+  </g>
+
+  <!-- Taula de costura i disfresses -->
+  <g transform="translate(60 390)">
+    <!-- Maniquí amb disfressa -->
+    <line x1="55" y1="20" x2="55" y2="135" stroke="#111111" stroke-width="7"/>
+    <line x1="25" y1="135" x2="85" y2="135" stroke="#111111" stroke-width="7" stroke-linecap="round"/>
+    <path d="M25 -35 L85 -35 L75 15 L100 70 L10 70 L35 15 Z" fill="#d62828" stroke="#111111" stroke-width="5" stroke-linejoin="round"/>
+    <polygon points="40,-35 55,-10 70,-35" fill="#ffc914" stroke="#111111" stroke-width="4"/>
+
+    <!-- Taula -->
+    <rect x="125" y="45" width="210" height="18" rx="6" fill="#ff7518" stroke="#111111" stroke-width="5"/>
+    <rect x="145" y="63" width="14" height="72" fill="#111111"/>
+    <rect x="305" y="63" width="14" height="72" fill="#111111"/>
+    <!-- Màquina de cosir estilitzada -->
+    <path d="M170 45 L170 10 L235 10 L235 32 L215 32 L215 22 L188 22 L188 45 Z" fill="#ffffff" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Tela que cau -->
+    <path d="M235 45 Q 265 85 245 115 L295 115 Q 305 80 280 45 Z" fill="#ffc914" stroke="#111111" stroke-width="4"/>
+  </g>
+
+  <!-- Pots de pintura i pinzells -->
+  <g transform="translate(590 475)">
+    <rect x="0" y="0" width="46" height="52" rx="6" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+    <path d="M4 14 H42 V28 Q30 38 23 26 Q14 18 4 28 Z" fill="#d62828"/>
+    <rect x="58" y="8" width="46" height="44" rx="6" fill="#ffffff" stroke="#111111" stroke-width="4"/>
+    <path d="M62 20 H100 V32 Q86 42 78 30 Q70 22 62 32 Z" fill="#ffc914"/>
+    <!-- Pinzell -->
+    <line x1="125" y1="-25" x2="148" y2="48" stroke="#ff7518" stroke-width="8" stroke-linecap="round"/>
+    <polygon points="116,-38 132,-43 130,-20 118,-17" fill="#111111"/>
+  </g>
+
+  <!-- Confeti decoratiu -->
+  <g>
+    <circle cx="275" cy="215" r="8" fill="#ffc914" stroke="#111111" stroke-width="2.5"/>
+    <circle cx="745" cy="210" r="9" fill="#d62828" stroke="#111111" stroke-width="2.5"/>
+    <rect x="255" y="310" width="18" height="10" rx="3" transform="rotate(-25 264 315)" fill="#ff7518" stroke="#111111" stroke-width="2.5"/>
+    <rect x="730" y="340" width="18" height="10" rx="3" transform="rotate(30 739 345)" fill="#ffc914" stroke="#111111" stroke-width="2.5"/>
+  </g>
+</svg>

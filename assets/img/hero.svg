@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="cel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#111111"/>
+      <stop offset=".65" stop-color="#2a0c0c"/>
+      <stop offset="1" stop-color="#5a1414"/>
+    </linearGradient>
+    <radialGradient id="llum" cx=".72" cy=".62" r=".55">
+      <stop offset="0" stop-color="#ff7518" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ff7518" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="carrer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b1a12"/>
+      <stop offset="1" stop-color="#111111"/>
+    </linearGradient>
+    <pattern id="ratlles" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <rect width="40" height="40" fill="#d62828"/>
+      <rect width="20" height="40" fill="#ffc914"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#cel)"/>
+  <rect width="1600" height="900" fill="url(#llum)"/>
+
+  <!-- estels / llums -->
+  <g fill="#ffc914" opacity=".7">
+    <circle cx="120" cy="90" r="2"/><circle cx="340" cy="160" r="1.6"/><circle cx="520" cy="70" r="2.2"/>
+    <circle cx="780" cy="120" r="1.8"/><circle cx="980" cy="60" r="2"/><circle cx="1230" cy="110" r="2.4"/>
+    <circle cx="1450" cy="70" r="1.8"/><circle cx="260" cy="260" r="1.4"/><circle cx="1120" cy="230" r="1.6"/>
+  </g>
+
+  <!-- edificis -->
+  <g fill="#1b1b1b">
+    <rect x="0" y="430" width="170" height="370"/>
+    <rect x="160" y="370" width="140" height="430"/>
+    <rect x="290" y="460" width="190" height="340"/>
+    <rect x="470" y="400" width="120" height="400"/>
+    <polygon points="580,800 580,420 650,360 720,420 720,800"/>
+    <rect x="710" y="470" width="170" height="330"/>
+    <rect x="870" y="390" width="150" height="410"/>
+    <rect x="1010" y="440" width="200" height="360"/>
+    <rect x="1200" y="380" width="150" height="420"/>
+    <rect x="1340" y="450" width="260" height="350"/>
+  </g>
+  <g fill="#ffc914" opacity=".55">
+    <rect x="30" y="470" width="22" height="30"/><rect x="90" y="470" width="22" height="30"/><rect x="30" y="540" width="22" height="30"/>
+    <rect x="190" y="410" width="20" height="28"/><rect x="245" y="410" width="20" height="28"/><rect x="245" y="480" width="20" height="28"/>
+    <rect x="320" y="500" width="24" height="30"/><rect x="390" y="500" width="24" height="30"/><rect x="320" y="570" width="24" height="30"/>
+    <rect x="500" y="440" width="20" height="28"/><rect x="545" y="510" width="20" height="28"/>
+    <rect x="636" y="440" width="28" height="40" rx="14"/>
+    <rect x="740" y="510" width="22" height="30"/><rect x="820" y="510" width="22" height="30"/>
+    <rect x="900" y="430" width="22" height="30"/><rect x="960" y="500" width="22" height="30"/>
+    <rect x="1040" y="480" width="24" height="30"/><rect x="1120" y="480" width="24" height="30"/>
+    <rect x="1230" y="420" width="20" height="28"/><rect x="1290" y="490" width="20" height="28"/>
+    <rect x="1380" y="490" width="24" height="30"/><rect x="1460" y="490" width="24" height="30"/><rect x="1540" y="560" width="24" height="30"/>
+  </g>
+
+  <!-- garlandes de banderetes -->
+  <g stroke="#ffffff" stroke-opacity=".5" stroke-width="3" fill="none">
+    <path d="M-20 170 Q 400 290 820 170"/>
+    <path d="M780 150 Q 1200 280 1620 150"/>
+  </g>
+  <g stroke="#111" stroke-width="2">
+    <polygon points="40,190 80,200 52,240" fill="#ffc914"/>
+    <polygon points="130,213 170,222 142,262" fill="#ff7518"/>
+    <polygon points="220,232 260,238 236,280" fill="#d62828"/>
+    <polygon points="310,244 350,247 330,290" fill="#ffffff"/>
+    <polygon points="400,250 440,250 420,294" fill="#ffc914"/>
+    <polygon points="490,247 530,244 512,290" fill="#ff7518"/>
+    <polygon points="580,237 620,231 604,276" fill="#d62828"/>
+    <polygon points="670,219 710,210 696,256" fill="#ffffff"/>
+    <polygon points="840,172 880,182 852,222" fill="#ffc914"/>
+    <polygon points="930,196 970,205 944,246" fill="#ff7518"/>
+    <polygon points="1020,215 1060,221 1036,264" fill="#d62828"/>
+    <polygon points="1110,226 1150,229 1130,272" fill="#ffffff"/>
+    <polygon points="1200,231 1240,231 1220,276" fill="#ffc914"/>
+    <polygon points="1290,228 1330,225 1312,270" fill="#ff7518"/>
+    <polygon points="1380,218 1420,212 1404,258" fill="#d62828"/>
+    <polygon points="1470,201 1510,192 1496,238" fill="#ffffff"/>
+  </g>
+
+  <!-- carrer -->
+  <rect x="0" y="780" width="1600" height="120" fill="url(#carrer)"/>
+  <rect x="0" y="776" width="1600" height="8" fill="#ff7518" opacity=".6"/>
+
+  <!-- CARROSSA -->
+  <g transform="translate(930 420)">
+    <!-- màscara gegant -->
+    <g transform="translate(250 10)">
+      <path d="M-190 60 C -170 -40, 170 -40, 190 60 C 200 140, 120 190, 0 150 C -120 190, -200 140, -190 60 Z" fill="#ff7518" stroke="#111" stroke-width="8"/>
+      <path d="M-120 50 C -100 20, -40 20, -30 60 C -50 90, -110 90, -120 50 Z" fill="#111"/>
+      <path d="M120 50 C 100 20, 40 20, 30 60 C 50 90, 110 90, 120 50 Z" fill="#111"/>
+      <path d="M-60 120 Q 0 160 60 120" stroke="#111" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <!-- plomes -->
+      <path d="M-150 10 C -230 -90, -170 -170, -120 -190 C -140 -120, -110 -60, -110 0 Z" fill="#d62828" stroke="#111" stroke-width="6"/>
+      <path d="M150 10 C 230 -90, 170 -170, 120 -190 C 140 -120, 110 -60, 110 0 Z" fill="#d62828" stroke="#111" stroke-width="6"/>
+      <path d="M-30 -20 C -40 -120, 0 -180, 0 -200 C 0 -180, 40 -120, 30 -20 Z" fill="#ffc914" stroke="#111" stroke-width="6"/>
+    </g>
+    <!-- porró gegant -->
+    <g transform="translate(-40 40) scale(2.6)" stroke="#111" stroke-width="3" stroke-linejoin="round">
+      <path d="M41 45 L58.5 9.5 Q60 7.5 61.5 8.6 Q62.6 9.6 61.8 11.2 L46.5 49 Z" fill="#fff"/>
+      <path d="M25.5 6 h11 v3 h-1.5 v14 h-8 v-14 h-1.5 z" fill="#fff"/>
+      <path d="M27 23 C 14 30, 8.5 42, 12.5 51 C 16.5 60.5, 45.5 60.5, 49.5 51 C 53.5 42, 48 30, 35 23 Z" fill="#fff"/>
+      <path d="M11.8 43 C 11.2 46, 11.6 49, 12.9 51.4 C 17 59.5, 45 59.5, 49.1 51.4 C 50.4 49, 50.8 46, 50.2 43 C 44 46.5, 18 46.5, 11.8 43 Z" fill="#ff7518" stroke="none"/>
+    </g>
+    <!-- plataforma -->
+    <rect x="-60" y="190" width="640" height="130" rx="18" fill="url(#ratlles)" stroke="#111" stroke-width="8"/>
+    <rect x="-60" y="190" width="640" height="34" rx="12" fill="#111"/>
+    <g fill="#ffc914"><circle cx="-20" cy="207" r="7"/><circle cx="60" cy="207" r="7"/><circle cx="140" cy="207" r="7"/><circle cx="220" cy="207" r="7"/><circle cx="300" cy="207" r="7"/><circle cx="380" cy="207" r="7"/><circle cx="460" cy="207" r="7"/><circle cx="540" cy="207" r="7"/></g>
+    <!-- rodes -->
+    <g fill="#111" stroke="#ffc914" stroke-width="6">
+      <circle cx="40" cy="330" r="34"/><circle cx="470" cy="330" r="34"/>
+    </g>
+  </g>
+
+  <!-- comparsa ballant (siluetes) -->
+  <g fill="#111" stroke="#111" stroke-linecap="round">
+    <g transform="translate(700 640)">
+      <circle cx="0" cy="0" r="22"/><path d="M-20 30 L20 30 L28 140 L-28 140 Z"/>
+      <path d="M-18 40 L-60 -10" stroke-width="14"/><path d="M18 40 L60 -10" stroke-width="14"/>
+      <path d="M-30 -18 L0 -60 L30 -18 Z" fill="#ffc914" stroke="#111" stroke-width="4"/>
+    </g>
+    <g transform="translate(820 660)">
+      <circle cx="0" cy="0" r="20"/><path d="M-18 28 L18 28 L26 122 L-26 122 Z"/>
+      <path d="M-16 38 L-50 80" stroke-width="13"/><path d="M16 38 L54 -6" stroke-width="13"/>
+      <circle cx="0" cy="-26" r="12" fill="#d62828" stroke="#111" stroke-width="4"/>
+    </g>
+    <g transform="translate(1460 650)">
+      <circle cx="0" cy="0" r="21"/><path d="M-19 29 L19 29 L27 130 L-27 130 Z"/>
+      <path d="M-17 39 L-58 -4" stroke-width="13"/><path d="M17 39 L50 84" stroke-width="13"/>
+      <path d="M-28 -16 L0 -56 L28 -16 Z" fill="#ff7518" stroke="#111" stroke-width="4"/>
+    </g>
+    <g transform="translate(1560 670)">
+      <circle cx="0" cy="0" r="19"/><path d="M-17 27 L17 27 L25 112 L-25 112 Z"/>
+      <path d="M-15 37 L-52 -2" stroke-width="12"/><path d="M15 37 L52 -2" stroke-width="12"/>
+    </g>
+  </g>
+
+  <!-- serpentines -->
+  <g fill="none" stroke-width="7" stroke-linecap="round">
+    <path d="M1000 300 c 30 -40 60 40 90 0 s 60 40 90 0" stroke="#ffc914"/>
+    <path d="M1300 330 c 25 -35 50 35 75 0 s 50 35 75 0" stroke="#ffffff"/>
+    <path d="M760 360 c 25 -35 50 35 75 0 s 50 35 75 0" stroke="#d62828"/>
+  </g>
+  <!-- confeti -->
+  <g>
+    <rect x="900" y="280" width="16" height="8" fill="#ffc914" transform="rotate(25 908 284)"/>
+    <rect x="1180" y="190" width="16" height="8" fill="#ffffff" transform="rotate(-30 1188 194)"/>
+    <rect x="1400" y="300" width="16" height="8" fill="#ff7518" transform="rotate(60 1408 304)"/>
+    <rect x="1080" y="380" width="14" height="7" fill="#d62828" transform="rotate(10 1087 383)"/>
+    <circle cx="1530" cy="250" r="7" fill="#ffc914"/>
+    <circle cx="860" cy="430" r="6" fill="#ffffff"/>
+    <circle cx="1350" cy="420" r="6" fill="#d62828"/>
+  </g>
+</svg>
