@@ -71,8 +71,36 @@
     posaText("hero-text", C.hero.text);
 
     var heroFons = document.getElementById("hero-fons");
-    if (heroFons) {
-      var urlFons = C.hero.imatgeFons || "assets/img/hero.svg";
+    var heroVideo = document.getElementById("hero-video");
+    var reduir = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var vf = C.hero.videoFons;
+    var teVideo = Boolean(vf && (vf.webm || vf.mp4));
+
+    if (heroVideo && teVideo) {
+      var srcWebm = document.getElementById("hero-video-webm");
+      var srcMp4 = document.getElementById("hero-video-mp4");
+      if (vf.poster) heroVideo.poster = vf.poster;
+      if (srcWebm && vf.webm && srcWebm.getAttribute("src") !== vf.webm) {
+        srcWebm.src = vf.webm;
+        heroVideo.load();
+      }
+      if (srcMp4 && vf.mp4 && srcMp4.getAttribute("src") !== vf.mp4) {
+        srcMp4.src = vf.mp4;
+        heroVideo.load();
+      }
+      if (reduir) {
+        heroVideo.removeAttribute("autoplay");
+        heroVideo.pause();
+      } else {
+        var intentPlay = heroVideo.play();
+        if (intentPlay && typeof intentPlay.catch === "function") {
+          intentPlay.catch(function () {});
+        }
+      }
+    } else if (heroFons) {
+      if (heroVideo) heroVideo.hidden = true;
+      heroFons.classList.add("hero__fons--estatic");
+      var urlFons = C.hero.imatgeFons || "assets/img/hero-poster.png";
       heroFons.style.backgroundImage = 'url("' + urlFons + '")';
     }
 
@@ -96,7 +124,6 @@
 
     /* Confeti amb els colors corporatius */
     var confetiContenidor = document.getElementById("hero-confeti");
-    var reduir = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (confetiContenidor && !reduir) {
       var colorsConfeti = [
         "var(--color-groc)",

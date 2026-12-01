@@ -47,7 +47,12 @@
   <main id="contingut">
     <!-- ===================== PORTADA ===================== -->
     <section class="hero" id="inici" aria-labelledby="hero-titol">
-      <div class="hero__fons" id="hero-fons" aria-hidden="true"></div>
+      <div class="hero__fons" id="hero-fons" aria-hidden="true">
+        <video class="hero__video" id="hero-video" autoplay loop muted playsinline preload="auto" poster="assets/img/hero-poster.png">
+          <source id="hero-video-webm" src="assets/video/hero.webm" type="video/webm">
+          <source id="hero-video-mp4" src="assets/video/hero.mp4" type="video/mp4">
+        </video>
+      </div>
       <div class="hero__confeti" id="hero-confeti" aria-hidden="true"></div>
       <div class="contenidor hero__contingut">
         <p class="hero__etiqueta" id="hero-subtitol"></p>

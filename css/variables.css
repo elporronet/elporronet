@@ -49,7 +49,7 @@
   --degradat-festiu: linear-gradient(90deg,
       var(--color-groc) 0%, var(--color-taronja) 50%, var(--color-vermell) 100%);
   --degradat-hero: linear-gradient(100deg,
-      rgba(17, 17, 17, .92) 0%, rgba(17, 17, 17, .75) 40%, rgba(17, 17, 17, .15) 100%);
+      rgba(17, 17, 17, .86) 0%, rgba(17, 17, 17, .52) 42%, rgba(17, 17, 17, .08) 100%);
 
   /* ---------- Tipografia ---------- */
   --font-titols: "Luckiest Guy", "Bangers", "Impact", system-ui, sans-serif;

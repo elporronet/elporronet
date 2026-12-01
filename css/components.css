@@ -184,13 +184,26 @@
   position: absolute; inset: 0;
   z-index: -2;
   background-size: cover;
-  background-position: center right;
+  background-position: center bottom;
+}
+.hero__fons--estatic {
   animation: hero-zoom 26s ease-in-out infinite alternate;
+}
+.hero__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  display: block;
+}
+@media (max-width: 768px) {
+  .hero__video { object-position: 78% bottom; }
 }
 .hero__fons::after {
   content: "";
   position: absolute; inset: 0;
   background: var(--degradat-hero);
+  pointer-events: none;
 }
 @keyframes hero-zoom { from { transform: scale(1); } to { transform: scale(1.08) translateX(-1.5%); } }
 

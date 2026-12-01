@@ -36,7 +36,12 @@ window.PORRONET_CONFIG = {
     text: "Més de trenta anys omplint els carrers de color, disfresses, carrosses i molta gresca. Som una entitat sense ànim de lucre feta per amigues, amics i famílies que ho donen tot cada febrer.",
     botoPrincipal: { text: "Què preparem per al 2027?", enllac: "#carnaval" },
     botoSecundari: { text: "Descobreix la nostra història", enllac: "#historia" },
-    imatgeFons: ""          // opcional: "assets/img/hero.jpg" (si és buit es fa servir la il·lustració SVG)
+    videoFons: {
+      webm: "assets/video/hero.webm",
+      mp4: "assets/video/hero.mp4",
+      poster: "assets/img/hero-poster.png"
+    },
+    imatgeFons: ""          // alternativa estàtica si es deixa videoFons buit
   },
 
   /* ---------- Carnaval en curs (secció principal) ---------- */
