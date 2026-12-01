@@ -24,22 +24,31 @@
   <link rel="stylesheet" href="css/timeline.css">
 </head>
 <body>
-  <a class="salta-contingut" href="#contingut">Salta al contingut</a>
+  <a class="salta-contingut" href="#contingut" data-i18n="skipContent">Salta al contingut</a>
 
   <!-- ===================== CAPÇALERA ===================== -->
   <header class="capcalera" id="capcalera">
     <div class="contenidor capcalera__interior">
-      <a class="marca" href="#inici" aria-label="El Porronet, anar a l'inici">
+      <a class="marca" id="marca-enllac" href="#inici" aria-label="El Porronet, anar a l'inici">
         <img class="marca__logo" id="marca-logo" src="assets/img/elporronetlogo.PNG" alt="" width="48" height="48">
         <span class="marca__nom" data-config="entitat.nom">El Porronet</span>
       </a>
-      <button class="menu-boto" id="menu-boto" aria-expanded="false" aria-controls="menu-principal">
-        <span class="menu-boto__barres" aria-hidden="true"></span>
-        <span class="visualment-amagat">Obre el menú</span>
-      </button>
-      <nav class="menu" id="menu-principal" aria-label="Menú principal">
-        <ul class="menu__llista" id="menu-llista"></ul>
-      </nav>
+      <div class="capcalera__dreta">
+        <nav class="menu" id="menu-principal" aria-label="Menú principal">
+          <ul class="menu__llista" id="menu-llista"></ul>
+        </nav>
+        <div class="idioma" id="selector-idioma">
+          <button type="button" class="idioma__boto" id="idioma-boto" aria-haspopup="listbox" aria-expanded="false" aria-controls="idioma-llista">
+            <span class="idioma__actual" id="idioma-actual"></span>
+            <span class="idioma__fletxa" aria-hidden="true">▾</span>
+          </button>
+          <ul class="idioma__llista" id="idioma-llista" role="listbox" hidden></ul>
+        </div>
+        <button class="menu-boto" id="menu-boto" aria-expanded="false" aria-controls="menu-principal">
+          <span class="menu-boto__barres" aria-hidden="true"></span>
+          <span class="visualment-amagat" id="menu-boto-text">Obre el menú</span>
+        </button>
+      </div>
     </div>
     <div class="franja-festiva" aria-hidden="true"></div>
   </header>
@@ -66,20 +75,20 @@
     <section class="seccio seccio--carnaval" id="carnaval" aria-labelledby="carnaval-titol">
       <div class="contenidor">
         <header class="seccio__capcalera">
-          <p class="seccio__avantitol">El carnaval en curs</p>
+          <p class="seccio__avantitol" data-i18n="carnavalEyebrow">El carnaval en curs</p>
           <h2 class="seccio__titol" id="carnaval-titol"></h2>
           <p class="seccio__subtitol" id="carnaval-subtitol"></p>
         </header>
 
         <div class="carnaval-graella">
           <article class="targeta targeta--compte" aria-labelledby="compte-titol">
-            <h3 id="compte-titol">Compte enrere per a la rua</h3>
+            <h3 id="compte-titol" data-i18n="countdownTitle">Compte enrere per a la rua</h3>
             <p class="compte__data" id="compte-data"></p>
             <div class="compte" id="compte-enrere" role="timer" aria-live="off"></div>
           </article>
 
           <article class="targeta targeta--proposta" id="proposta" aria-labelledby="proposta-titol">
-            <p class="targeta__etiqueta">La nostra comparsa <span id="proposta-any"></span></p>
+            <p class="targeta__etiqueta"><span data-i18n="ourTroupe">La nostra comparsa</span> <span id="proposta-any"></span></p>
             <h3 id="proposta-titol"></h3>
             <p id="proposta-text"></p>
           </article>
@@ -88,7 +97,7 @@
         <div class="destacats" id="carnaval-destacats"></div>
 
         <div class="agenda">
-          <h3 class="agenda__titol">Agenda de la setmana de Carnestoltes</h3>
+          <h3 class="agenda__titol" data-i18n="agendaTitle">Agenda de la setmana de Carnestoltes</h3>
           <ol class="agenda__llista" id="carnaval-agenda"></ol>
           <p class="avis" id="carnaval-avis"></p>
         </div>
@@ -99,7 +108,7 @@
     <section class="seccio seccio--qui-som" id="qui-som" aria-labelledby="qui-som-titol">
       <div class="contenidor">
         <header class="seccio__capcalera">
-          <p class="seccio__avantitol">Origen i formació</p>
+          <p class="seccio__avantitol" data-i18n="aboutEyebrow">Origen i formació</p>
           <h2 class="seccio__titol" id="qui-som-titol"></h2>
         </header>
         <div class="qui-som">
@@ -107,7 +116,7 @@
           <figure class="qui-som__imatge" id="qui-som-imatge"></figure>
         </div>
         <ul class="xifres" id="qui-som-xifres"></ul>
-        <h3 class="fites__titol">Fites destacades</h3>
+        <h3 class="fites__titol" data-i18n="milestonesTitle">Fites destacades</h3>
         <ol class="fites" id="qui-som-fites"></ol>
       </div>
     </section>
@@ -116,7 +125,7 @@
     <section class="seccio seccio--historia" id="historia" aria-labelledby="historia-titol">
       <div class="contenidor">
         <header class="seccio__capcalera seccio__capcalera--clara">
-          <p class="seccio__avantitol">Any rere any</p>
+          <p class="seccio__avantitol" data-i18n="historyEyebrow">Any rere any</p>
           <h2 class="seccio__titol" id="historia-titol"></h2>
           <p class="seccio__subtitol" id="historia-intro"></p>
         </header>
@@ -136,7 +145,7 @@
           <ol class="cronologia__pista" id="cronologia-pista"></ol>
         </div>
         <div class="cronologia__progres" aria-hidden="true"><span id="cronologia-progres"></span></div>
-        <p class="cronologia__ajuda contenidor">Arrossega, fes servir la roda del ratolí o les fletxes per moure't pel temps.</p>
+        <p class="cronologia__ajuda contenidor" data-i18n="timelineHelp">Arrossega, fes servir la roda del ratolí o les fletxes per moure't pel temps.</p>
       </div>
     </section>
 
@@ -144,12 +153,12 @@
     <section class="seccio seccio--xarxes" id="xarxes" aria-labelledby="xarxes-titol">
       <div class="contenidor">
         <header class="seccio__capcalera">
-          <p class="seccio__avantitol">Xarxes socials</p>
+          <p class="seccio__avantitol" data-i18n="socialEyebrow">Xarxes socials</p>
           <h2 class="seccio__titol" id="xarxes-titol"></h2>
           <p class="seccio__subtitol" id="xarxes-intro"></p>
         </header>
         <ul class="xarxes" id="xarxes-llista"></ul>
-        <h3 class="enllacos__titol">Enllaços d'interès</h3>
+        <h3 class="enllacos__titol" data-i18n="usefulLinksTitle">Enllaços d'interès</h3>
         <ul class="enllacos" id="xarxes-enllacos"></ul>
       </div>
     </section>
@@ -158,7 +167,7 @@
     <section class="seccio seccio--contacte" id="contacte" aria-labelledby="contacte-titol">
       <div class="contenidor">
         <header class="seccio__capcalera">
-          <p class="seccio__avantitol">Parlem?</p>
+          <p class="seccio__avantitol" data-i18n="contactEyebrow">Parlem?</p>
           <h2 class="seccio__titol" id="contacte-titol"></h2>
           <p class="seccio__subtitol" id="contacte-intro"></p>
         </header>
@@ -177,7 +186,7 @@
       </div>
       <p id="peu-text"></p>
       <p class="peu__petit" id="peu-avis"></p>
-      <p class="peu__petit">© <span id="peu-any"></span> <span data-config="entitat.nom"></span>. Tots els drets reservats.</p>
+      <p class="peu__petit">© <span id="peu-any"></span> <span data-config="entitat.nom"></span>. <span data-i18n="rightsReserved">Tots els drets reservats.</span></p>
     </div>
   </footer>
 
@@ -213,6 +222,7 @@
   <!-- Configuració i dades (editables) -->
   <script src="config/config.js"></script>
   <script src="data/carnavals.js"></script>
+  <script src="data/i18n.js"></script>
   <!-- Lògica -->
   <script src="js/utils.js"></script>
   <script src="js/galeria.js"></script>

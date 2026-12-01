@@ -10,6 +10,12 @@
 
 window.PORRONET_CONFIG = {
 
+  /* ---------- Idiomes ---------- */
+  idiomes: {
+    defecte: "ca",          // carrega sempre per defecte en català (CAT)
+    persistir: false        // true = recorda l'idioma triat entre visites
+  },
+
   /* ---------- Identitat ---------- */
   entitat: {
     nom: "El Porronet",

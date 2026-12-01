@@ -1,16 +1,19 @@
 /* =========================================================================
-   EL PORRONET · INICIALITZACIÓ PRINCIPAL DE LA PÀGINA
+   EL PORRONET · INICIALITZACIÓ PRINCIPAL DE LA PÀGINA I SELECTOR D'IDIOMA
    -------------------------------------------------------------------------
-   Llegeix window.PORRONET_CONFIG i omple totes les seccions: capçalera,
-   portada amb confeti, carnaval en curs amb compte enrere, qui som,
-   xarxes socials, contacte i peu de pàgina.
+   Carrega per defecte en Català (CAT) i permet commutar en viu entre
+   CAT (Català), ESP (Español) i ENG (English) sense recarregar la pàgina.
    ========================================================================= */
 
 (function () {
   "use strict";
 
-  var C = window.PORRONET_CONFIG || {};
+  var I18N = window.PORRONET_I18N;
   var U = window.PORRONET_UTILS;
+
+  function tr(clau, vars) {
+    return I18N ? I18N.t(clau, vars) : "";
+  }
 
   function posaText(id, valor) {
     var el = document.getElementById(id);
@@ -19,36 +22,79 @@
     }
   }
 
-  /* 1. Camps automàtics [data-config="clau.subclau"] */
-  document.querySelectorAll("[data-config]").forEach(function (el) {
-    var ruta = el.getAttribute("data-config").split(".");
-    var val = C;
-    for (var i = 0; i < ruta.length && val; i++) val = val[ruta[i]];
-    if (typeof val === "string" || typeof val === "number") {
-      el.textContent = String(val);
-    }
-  });
+  var obsApareix = null;
+  var seccioActivaMenu = "";
+  var dataObjectiuRua = null;
+  var inicialitzat = false;
 
-  /* 1b. Logotip parametritzat des de config.entitat.logo */
-  if (C.entitat && C.entitat.logo) {
-    ["marca-logo", "peu-logo"].forEach(function (idLogo) {
-      var imgLogo = document.getElementById(idLogo);
-      if (imgLogo) imgLogo.src = C.entitat.logo;
-    });
-    var fav = document.getElementById("favicon");
-    if (fav) fav.href = C.entitat.logo;
+  /* ---------------- Selector d'idioma a la capçalera ---------------- */
+  var contIdioma = document.getElementById("selector-idioma");
+  var botoIdioma = document.getElementById("idioma-boto");
+  var actualIdioma = document.getElementById("idioma-actual");
+  var llistaIdioma = document.getElementById("idioma-llista");
+
+  function tancaMenuIdioma() {
+    if (!botoIdioma || !llistaIdioma) return;
+    botoIdioma.setAttribute("aria-expanded", "false");
+    llistaIdioma.hidden = true;
   }
 
-  /* 2. Menú principal i menú mòbil */
+  function actualitzaSelectorIdioma() {
+    if (!I18N || !botoIdioma || !actualIdioma || !llistaIdioma) return;
+    var actiu = I18N.obteMetaIdioma();
+
+    botoIdioma.setAttribute("aria-label", tr("langSelectorAria") + ": " + actiu.nom);
+    actualIdioma.innerHTML = I18N.banderaSvg(actiu.codi) + "<span>" + U.escapa(actiu.etiqueta) + "</span>";
+
+    llistaIdioma.innerHTML = I18N.idiomes.map(function (item) {
+      var seleccionat = item.codi === actiu.codi;
+      return (
+        '<li role="option" aria-selected="' + (seleccionat ? "true" : "false") + '">' +
+          '<button type="button" class="idioma__opcio" data-lang="' + U.escapa(item.codi) + '" aria-selected="' + (seleccionat ? "true" : "false") + '">' +
+            I18N.banderaSvg(item.codi) +
+            '<span class="idioma__codi">' + U.escapa(item.etiqueta) + "</span>" +
+            '<span class="idioma__nom">' + U.escapa(item.nom) + "</span>" +
+          "</button>" +
+        "</li>"
+      );
+    }).join("");
+
+    llistaIdioma.querySelectorAll("[data-lang]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var nou = b.getAttribute("data-lang");
+        tancaMenuIdioma();
+        I18N.canviaIdioma(nou);
+        botoIdioma.focus();
+      });
+    });
+  }
+
+  if (botoIdioma && llistaIdioma) {
+    botoIdioma.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var obert = botoIdioma.getAttribute("aria-expanded") === "true";
+      botoIdioma.setAttribute("aria-expanded", obert ? "false" : "true");
+      llistaIdioma.hidden = obert;
+    });
+
+    document.addEventListener("click", function (ev) {
+      if (contIdioma && !contIdioma.contains(ev.target)) {
+        tancaMenuIdioma();
+      }
+    });
+
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && botoIdioma.getAttribute("aria-expanded") === "true") {
+        tancaMenuIdioma();
+        botoIdioma.focus();
+      }
+    });
+  }
+
+  /* ---------------- Menú mòbil ---------------- */
   var menuLlista = document.getElementById("menu-llista");
   var menuNav = document.getElementById("menu-principal");
   var menuBoto = document.getElementById("menu-boto");
-
-  if (menuLlista && Array.isArray(C.menu)) {
-    menuLlista.innerHTML = C.menu.map(function (m) {
-      return '<li><a class="menu__enllac" href="#' + U.escapa(m.id) + '">' + U.escapa(m.text) + "</a></li>";
-    }).join("");
-  }
 
   if (menuBoto && menuNav) {
     menuBoto.addEventListener("click", function () {
@@ -64,12 +110,9 @@
     });
   }
 
-  /* 3. Portada (hero) + confeti animat */
-  if (C.hero) {
-    posaText("hero-subtitol", C.hero.subtitol);
-    posaText("hero-titol", C.hero.titol);
-    posaText("hero-text", C.hero.text);
-
+  /* ---------------- Vídeo i confeti de la portada (una sola vegada) ---------------- */
+  function inicialitzaMediaPortada(C) {
+    if (!C.hero) return;
     var heroFons = document.getElementById("hero-fons");
     var heroVideo = document.getElementById("hero-video");
     var reduir = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -80,12 +123,12 @@
       var srcWebm = document.getElementById("hero-video-webm");
       var srcMp4 = document.getElementById("hero-video-mp4");
       if (vf.poster) heroVideo.poster = vf.poster;
-      if (srcWebm && vf.webm && srcWebm.getAttribute("src") !== vf.webm) {
-        srcWebm.src = vf.webm;
-        heroVideo.load();
-      }
       if (srcMp4 && vf.mp4 && srcMp4.getAttribute("src") !== vf.mp4) {
         srcMp4.src = vf.mp4;
+        heroVideo.load();
+      }
+      if (srcWebm && vf.webm && srcWebm.getAttribute("src") !== vf.webm) {
+        srcWebm.src = vf.webm;
         heroVideo.load();
       }
       if (reduir) {
@@ -104,25 +147,6 @@
       heroFons.style.backgroundImage = 'url("' + urlFons + '")';
     }
 
-    var heroBotons = document.getElementById("hero-botons");
-    if (heroBotons) {
-      var bHtml = [];
-      if (C.hero.botoPrincipal && C.hero.botoPrincipal.text) {
-        bHtml.push(
-          '<a class="boto" href="' + U.escapa(C.hero.botoPrincipal.enllac || "#carnaval") + '">' +
-          U.escapa(C.hero.botoPrincipal.text) + "</a>"
-        );
-      }
-      if (C.hero.botoSecundari && C.hero.botoSecundari.text) {
-        bHtml.push(
-          '<a class="boto boto--secundari" href="' + U.escapa(C.hero.botoSecundari.enllac || "#historia") + '">' +
-          U.escapa(C.hero.botoSecundari.text) + "</a>"
-        );
-      }
-      heroBotons.innerHTML = bHtml.join("");
-    }
-
-    /* Confeti amb els colors corporatius */
     var confetiContenidor = document.getElementById("hero-confeti");
     if (confetiContenidor && !reduir) {
       var colorsConfeti = [
@@ -143,280 +167,373 @@
     }
   }
 
-  /* 4. Carnaval en curs i compte enrere */
-  if (C.carnavalActual) {
-    var ca = C.carnavalActual;
-    posaText("carnaval-titol", ca.titolSeccio);
-    posaText("carnaval-subtitol", ca.subtitol);
-    posaText("proposta-any", ca.any);
-
-    var caixaProposta = document.getElementById("proposta");
-    if (caixaProposta && ca.estatProposta === "revelada") {
-      caixaProposta.classList.add("es-revelada");
-    }
-    if (ca.proposta) {
-      posaText("proposta-titol", ca.proposta.titol);
-      posaText("proposta-text", ca.proposta.descripcio);
-    }
-
-    /* Compte enrere fins a la rua */
+  /* ---------------- Compte enrere fins a la rua ---------------- */
+  function actualitzaCompte() {
     var compteCont = document.getElementById("compte-enrere");
-    var compteData = document.getElementById("compte-data");
-    var dataObjectiu = ca.dataRua ? new Date(ca.dataRua) : null;
-
-    if (compteData && dataObjectiu && !isNaN(dataObjectiu.getTime())) {
-      try {
-        compteData.textContent = dataObjectiu.toLocaleDateString("ca-ES", {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit"
-        });
-      } catch (_e) {
-        compteData.textContent = ca.dataRua;
-      }
+    if (!compteCont || !dataObjectiuRua || isNaN(dataObjectiuRua.getTime())) return;
+    var diff = dataObjectiuRua.getTime() - Date.now();
+    if (diff <= 0) {
+      compteCont.innerHTML = '<p class="compte__missatge">' + U.escapa(tr("countdownLive")) + "</p>";
+      return;
     }
+    var segonsTotals = Math.floor(diff / 1000);
+    var dies = Math.floor(segonsTotals / 86400);
+    var hores = Math.floor((segonsTotals % 86400) / 3600);
+    var minuts = Math.floor((segonsTotals % 3600) / 60);
+    var segons = segonsTotals % 60;
 
-    function actualitzaCompte() {
-      if (!compteCont || !dataObjectiu || isNaN(dataObjectiu.getTime())) return;
-      var diff = dataObjectiu.getTime() - Date.now();
-      if (diff <= 0) {
-        compteCont.innerHTML = '<p class="compte__missatge">🎉 Ja som en ple Carnestoltes! Ens veiem a la rua!</p>';
-        return;
-      }
-      var segonsTotals = Math.floor(diff / 1000);
-      var dies = Math.floor(segonsTotals / 86400);
-      var hores = Math.floor((segonsTotals % 86400) / 3600);
-      var minuts = Math.floor((segonsTotals % 3600) / 60);
-      var segons = segonsTotals % 60;
-
-      var unitats = [
-        { val: dies, txt: dies === 1 ? "dia" : "dies" },
-        { val: String(hores).padStart(2, "0"), txt: "hores" },
-        { val: String(minuts).padStart(2, "0"), txt: "minuts" },
-        { val: String(segons).padStart(2, "0"), txt: "segons" }
-      ];
-      compteCont.innerHTML = unitats.map(function (u) {
-        return (
-          '<div class="compte__unitat">' +
-            '<span class="compte__valor">' + u.val + "</span>" +
-            '<span class="compte__text">' + u.txt + "</span>" +
-          "</div>"
-        );
-      }).join("");
-    }
-    actualitzaCompte();
-    setInterval(actualitzaCompte, 1000);
-
-    /* Destacats */
-    var destacatsCont = document.getElementById("carnaval-destacats");
-    if (destacatsCont && Array.isArray(ca.destacats)) {
-      destacatsCont.innerHTML = ca.destacats.map(function (d) {
-        return (
-          '<article class="destacat apareix">' +
-            '<div class="destacat__icona" aria-hidden="true">' + U.escapa(d.icona || "🎭") + "</div>" +
-            "<h3>" + U.escapa(d.titol) + "</h3>" +
-            "<p>" + U.escapa(d.text) + "</p>" +
-          "</article>"
-        );
-      }).join("");
-    }
-
-    /* Agenda */
-    var agendaCont = document.getElementById("carnaval-agenda");
-    if (agendaCont && Array.isArray(ca.agenda)) {
-      agendaCont.innerHTML = ca.agenda.map(function (a) {
-        return (
-          '<li class="agenda__element apareix">' +
-            '<span class="agenda__data">' + U.escapa(a.data) + "</span>" +
-            "<div>" +
-              "<h4>" + U.escapa(a.titol) + "</h4>" +
-              "<p>" + U.escapa(a.text) + "</p>" +
-            "</div>" +
-          "</li>"
-        );
-      }).join("");
-    }
-    posaText("carnaval-avis", ca.avisAgenda || "");
+    var unitats = [
+      { val: dies, txt: dies === 1 ? tr("unitDay") : tr("unitDays") },
+      { val: String(hores).padStart(2, "0"), txt: tr("unitHours") },
+      { val: String(minuts).padStart(2, "0"), txt: tr("unitMinutes") },
+      { val: String(segons).padStart(2, "0"), txt: tr("unitSeconds") }
+    ];
+    compteCont.innerHTML = unitats.map(function (u) {
+      return (
+        '<div class="compte__unitat">' +
+          '<span class="compte__valor">' + u.val + "</span>" +
+          '<span class="compte__text">' + U.escapa(u.txt) + "</span>" +
+        "</div>"
+      );
+    }).join("");
   }
 
-  /* 5. Qui som (origen i formació) */
-  if (C.quiSom) {
-    var qs = C.quiSom;
-    posaText("qui-som-titol", qs.titol);
+  function registraApareix(contenidor, visibleDirecte) {
+    if (!contenidor) return;
+    contenidor.querySelectorAll(".apareix").forEach(function (el) {
+      if (visibleDirecte || !obsApareix) {
+        el.classList.add("es-visible");
+      } else {
+        obsApareix.observe(el);
+      }
+    });
+  }
 
-    var qsText = document.getElementById("qui-som-text");
-    if (qsText && Array.isArray(qs.paragrafs)) {
-      qsText.innerHTML = qs.paragrafs.map(function (p) {
-        return "<p>" + U.escapa(p) + "</p>";
-      }).join("");
+  /* ---------------- Renderització completa per idioma ---------------- */
+  function renderitzaPagina(esCanviIdioma) {
+    var C = I18N ? I18N.obteConfig() : (window.PORRONET_CONFIG || {});
+    var metaIdioma = I18N ? I18N.obteMetaIdioma() : { htmlLang: "ca", locale: "ca-ES" };
+
+    /* 0. Metadades del document i etiquetes estàtiques [data-i18n] */
+    document.documentElement.lang = metaIdioma.htmlLang;
+    document.title = tr("pageTitle") || document.title;
+    var metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && tr("metaDescription")) {
+      metaDesc.setAttribute("content", tr("metaDescription"));
     }
 
-    var qsImg = document.getElementById("qui-som-imatge");
-    if (qsImg) {
-      var fontImg = qs.imatge || "assets/img/qui-som.svg";
-      qsImg.innerHTML = '<img src="' + U.escapa(fontImg) + '" alt="Preparatius de disfresses i carrossa al local d\'El Porronet" loading="lazy">';
-    }
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var clau = el.getAttribute("data-i18n");
+      var val = tr(clau);
+      if (val) el.textContent = val;
+    });
 
-    var qsXifres = document.getElementById("qui-som-xifres");
-    if (qsXifres && Array.isArray(qs.xifres)) {
-      qsXifres.innerHTML = qs.xifres.map(function (x) {
-        return (
-          '<li class="xifra apareix">' +
-            '<span class="xifra__valor">' + U.escapa(x.valor) + "</span>" +
-            '<span class="xifra__text">' + U.escapa(x.text) + "</span>" +
-          "</li>"
-        );
-      }).join("");
-    }
+    var marcaEnllac = document.getElementById("marca-enllac");
+    if (marcaEnllac) marcaEnllac.setAttribute("aria-label", tr("brandHomeAria"));
+    if (menuNav) menuNav.setAttribute("aria-label", tr("mainMenuAria"));
+    posaText("menu-boto-text", tr("openMenuAria"));
 
-    var qsFites = document.getElementById("qui-som-fites");
-    if (qsFites && Array.isArray(qs.fites)) {
-      qsFites.innerHTML = qs.fites.map(function (f) {
-        return (
-          '<li class="fita apareix">' +
-            '<button type="button" class="fita__any" data-salta-any="' + U.escapa(f.any) + '" title="Obre l\'any ' + U.escapa(f.any) + ' a la cronologia">' +
-              U.escapa(f.any) +
-            "</button>" +
-            '<p class="fita__text">' + U.escapa(f.text) + "</p>" +
-          "</li>"
-        );
-      }).join("");
+    actualitzaSelectorIdioma();
 
-      qsFites.querySelectorAll("[data-salta-any]").forEach(function (botoAny) {
-        botoAny.addEventListener("click", function () {
-          var any = botoAny.getAttribute("data-salta-any");
-          var seccioHist = document.getElementById("historia");
-          if (seccioHist) seccioHist.scrollIntoView({ behavior: "smooth" });
-          if (window.PORRONET_CRONOLOGIA) {
-            window.PORRONET_CRONOLOGIA.obreAny(any);
-          }
-        });
+    /* 1. Camps automàtics [data-config="clau.subclau"] i logotip */
+    document.querySelectorAll("[data-config]").forEach(function (el) {
+      var ruta = el.getAttribute("data-config").split(".");
+      var val = C;
+      for (var i = 0; i < ruta.length && val; i++) val = val[ruta[i]];
+      if (typeof val === "string" || typeof val === "number") {
+        el.textContent = String(val);
+      }
+    });
+
+    if (C.entitat && C.entitat.logo && !inicialitzat) {
+      ["marca-logo", "peu-logo"].forEach(function (idLogo) {
+        var imgLogo = document.getElementById(idLogo);
+        if (imgLogo) imgLogo.src = C.entitat.logo;
       });
+      var fav = document.getElementById("favicon");
+      if (fav) fav.href = C.entitat.logo;
     }
-  }
 
-  /* 6. Capçalera de la secció d'història */
-  if (C.historia) {
-    posaText("historia-titol", C.historia.titol);
-    posaText("historia-intro", C.historia.intro);
-  }
+    /* 2. Menú de navegació */
+    if (menuLlista && Array.isArray(C.menu)) {
+      menuLlista.innerHTML = C.menu.map(function (m) {
+        var actiu = seccioActivaMenu === m.id ? " es-actiu" : "";
+        return '<li><a class="menu__enllac' + actiu + '" href="#' + U.escapa(m.id) + '">' + U.escapa(m.text) + "</a></li>";
+      }).join("");
+    }
 
-  /* 7. Xarxes socials i enllaços d'interès */
-  if (C.xarxes) {
-    posaText("xarxes-titol", C.xarxes.titol);
-    posaText("xarxes-intro", C.xarxes.intro);
+    /* 3. Portada (textos i botons) */
+    if (C.hero) {
+      posaText("hero-subtitol", C.hero.subtitol);
+      posaText("hero-titol", C.hero.titol);
+      posaText("hero-text", C.hero.text);
 
-    var xarxesLlista = document.getElementById("xarxes-llista");
-    if (xarxesLlista && Array.isArray(C.xarxes.llista)) {
-      xarxesLlista.innerHTML = C.xarxes.llista.map(function (x) {
-        var activa = Boolean(x.url && x.url.trim());
-        var contingut =
-          '<span class="xarxa__icona">' + U.iconaXarxa(x.icona || x.nom) + "</span>" +
-          '<span class="xarxa__nom">' + U.escapa(x.nom) + "</span>" +
-          (x.usuari ? '<span class="xarxa__usuari">' + U.escapa(x.usuari) + "</span>" : "") +
-          (!activa ? '<span class="xarxa__estat">Properament</span>' : "");
+      var heroBotons = document.getElementById("hero-botons");
+      if (heroBotons) {
+        var bHtml = [];
+        if (C.hero.botoPrincipal && C.hero.botoPrincipal.text) {
+          bHtml.push(
+            '<a class="boto" href="' + U.escapa(C.hero.botoPrincipal.enllac || "#carnaval") + '">' +
+            U.escapa(C.hero.botoPrincipal.text) + "</a>"
+          );
+        }
+        if (C.hero.botoSecundari && C.hero.botoSecundari.text) {
+          bHtml.push(
+            '<a class="boto boto--secundari" href="' + U.escapa(C.hero.botoSecundari.enllac || "#historia") + '">' +
+            U.escapa(C.hero.botoSecundari.text) + "</a>"
+          );
+        }
+        heroBotons.innerHTML = bHtml.join("");
+      }
+    }
 
-        if (activa) {
+    /* 4. Carnaval en curs */
+    if (C.carnavalActual) {
+      var ca = C.carnavalActual;
+      posaText("carnaval-titol", ca.titolSeccio);
+      posaText("carnaval-subtitol", ca.subtitol);
+      posaText("proposta-any", ca.any);
+
+      var caixaProposta = document.getElementById("proposta");
+      if (caixaProposta) {
+        caixaProposta.classList.toggle("es-revelada", ca.estatProposta === "revelada");
+      }
+      if (ca.proposta) {
+        posaText("proposta-titol", ca.proposta.titol);
+        posaText("proposta-text", ca.proposta.descripcio);
+      }
+
+      dataObjectiuRua = ca.dataRua ? new Date(ca.dataRua) : null;
+      var compteData = document.getElementById("compte-data");
+      if (compteData && dataObjectiuRua && !isNaN(dataObjectiuRua.getTime())) {
+        try {
+          compteData.textContent = dataObjectiuRua.toLocaleDateString(metaIdioma.locale, {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+          });
+        } catch (_e) {
+          compteData.textContent = ca.dataRua;
+        }
+      }
+      actualitzaCompte();
+
+      var destacatsCont = document.getElementById("carnaval-destacats");
+      if (destacatsCont && Array.isArray(ca.destacats)) {
+        destacatsCont.innerHTML = ca.destacats.map(function (d) {
+          return (
+            '<article class="destacat apareix">' +
+              '<div class="destacat__icona" aria-hidden="true">' + U.escapa(d.icona || "🎭") + "</div>" +
+              "<h3>" + U.escapa(d.titol) + "</h3>" +
+              "<p>" + U.escapa(d.text) + "</p>" +
+            "</article>"
+          );
+        }).join("");
+        registraApareix(destacatsCont, esCanviIdioma);
+      }
+
+      var agendaCont = document.getElementById("carnaval-agenda");
+      if (agendaCont && Array.isArray(ca.agenda)) {
+        agendaCont.innerHTML = ca.agenda.map(function (a) {
+          return (
+            '<li class="agenda__element apareix">' +
+              '<span class="agenda__data">' + U.escapa(a.data) + "</span>" +
+              "<div>" +
+                "<h4>" + U.escapa(a.titol) + "</h4>" +
+                "<p>" + U.escapa(a.text) + "</p>" +
+              "</div>" +
+            "</li>"
+          );
+        }).join("");
+        registraApareix(agendaCont, esCanviIdioma);
+      }
+      posaText("carnaval-avis", ca.avisAgenda || "");
+    }
+
+    /* 5. Qui som */
+    if (C.quiSom) {
+      var qs = C.quiSom;
+      posaText("qui-som-titol", qs.titol);
+
+      var qsText = document.getElementById("qui-som-text");
+      if (qsText && Array.isArray(qs.paragrafs)) {
+        qsText.innerHTML = qs.paragrafs.map(function (p) {
+          return "<p>" + U.escapa(p) + "</p>";
+        }).join("");
+      }
+
+      var qsImg = document.getElementById("qui-som-imatge");
+      if (qsImg) {
+        var fontImg = qs.imatge || "assets/img/qui-som.svg";
+        qsImg.innerHTML = '<img src="' + U.escapa(fontImg) + '" alt="' + U.escapa(tr("aboutImgAlt")) + '" loading="lazy">';
+      }
+
+      var qsXifres = document.getElementById("qui-som-xifres");
+      if (qsXifres && Array.isArray(qs.xifres)) {
+        qsXifres.innerHTML = qs.xifres.map(function (x) {
+          return (
+            '<li class="xifra apareix">' +
+              '<span class="xifra__valor">' + U.escapa(x.valor) + "</span>" +
+              '<span class="xifra__text">' + U.escapa(x.text) + "</span>" +
+            "</li>"
+          );
+        }).join("");
+        registraApareix(qsXifres, esCanviIdioma);
+      }
+
+      var qsFites = document.getElementById("qui-som-fites");
+      if (qsFites && Array.isArray(qs.fites)) {
+        qsFites.innerHTML = qs.fites.map(function (f) {
+          return (
+            '<li class="fita apareix">' +
+              '<button type="button" class="fita__any" data-salta-any="' + U.escapa(f.any) + '" title="' + U.escapa(tr("milestoneJumpTitle", { any: f.any })) + '">' +
+                U.escapa(f.any) +
+              "</button>" +
+              '<p class="fita__text">' + U.escapa(f.text) + "</p>" +
+            "</li>"
+          );
+        }).join("");
+
+        qsFites.querySelectorAll("[data-salta-any]").forEach(function (botoAny) {
+          botoAny.addEventListener("click", function () {
+            var any = botoAny.getAttribute("data-salta-any");
+            var seccioHist = document.getElementById("historia");
+            if (seccioHist) seccioHist.scrollIntoView({ behavior: "smooth" });
+            if (window.PORRONET_CRONOLOGIA) {
+              window.PORRONET_CRONOLOGIA.obreAny(any);
+            }
+          });
+        });
+        registraApareix(qsFites, esCanviIdioma);
+      }
+    }
+
+    /* 6. Capçalera de la secció d'història */
+    if (C.historia) {
+      posaText("historia-titol", C.historia.titol);
+      posaText("historia-intro", C.historia.intro);
+    }
+
+    /* 7. Xarxes socials i enllaços d'interès */
+    if (C.xarxes) {
+      posaText("xarxes-titol", C.xarxes.titol);
+      posaText("xarxes-intro", C.xarxes.intro);
+
+      var xarxesLlista = document.getElementById("xarxes-llista");
+      if (xarxesLlista && Array.isArray(C.xarxes.llista)) {
+        xarxesLlista.innerHTML = C.xarxes.llista.map(function (x) {
+          var activa = Boolean(x.url && x.url.trim());
+          var contingut =
+            '<span class="xarxa__icona">' + U.iconaXarxa(x.icona || x.nom) + "</span>" +
+            '<span class="xarxa__nom">' + U.escapa(x.nom) + "</span>" +
+            (x.usuari ? '<span class="xarxa__usuari">' + U.escapa(x.usuari) + "</span>" : "") +
+            (!activa ? '<span class="xarxa__estat">' + U.escapa(tr("comingSoon")) + "</span>" : "");
+
+          if (activa) {
+            return (
+              '<li class="apareix">' +
+                '<a class="xarxa" href="' + U.escapa(x.url) + '" target="_blank" rel="noopener noreferrer">' +
+                  contingut +
+                "</a>" +
+              "</li>"
+            );
+          }
+          return '<li class="apareix"><div class="xarxa xarxa--properament">' + contingut + "</div></li>";
+        }).join("");
+        registraApareix(xarxesLlista, esCanviIdioma);
+      }
+
+      var xarxesEnllacos = document.getElementById("xarxes-enllacos");
+      if (xarxesEnllacos && Array.isArray(C.xarxes.enllacosInteres)) {
+        xarxesEnllacos.innerHTML = C.xarxes.enllacosInteres.map(function (e) {
           return (
             '<li class="apareix">' +
-              '<a class="xarxa" href="' + U.escapa(x.url) + '" target="_blank" rel="noopener noreferrer">' +
-                contingut +
+              '<a href="' + U.escapa(e.url) + '" target="_blank" rel="noopener noreferrer">' +
+                "<span>" + U.escapa(e.nom) + "</span>" +
+                '<span aria-hidden="true">↗</span>' +
               "</a>" +
             "</li>"
           );
+        }).join("");
+        registraApareix(xarxesEnllacos, esCanviIdioma);
+      }
+    }
+
+    /* 8. Contacte */
+    if (C.contacte) {
+      var ct = C.contacte;
+      posaText("contacte-titol", ct.titol);
+      posaText("contacte-intro", ct.intro);
+
+      var contacteDades = document.getElementById("contacte-dades");
+      if (contacteDades) {
+        var blocs = [];
+
+        if (ct.correu) {
+          var assumpte = encodeURIComponent(ct.assumpteCorreu || "Contacte des de la web");
+          blocs.push(
+            '<article class="targeta contacte__bloc apareix">' +
+              '<div class="destacat__icona" aria-hidden="true">✉️</div>' +
+              "<h3>" + U.escapa(tr("emailTitle")) + "</h3>" +
+              "<p>" + U.escapa(ct.correu) + "</p>" +
+              '<a class="boto" href="mailto:' + U.escapa(ct.correu) + "?subject=" + assumpte + '">' + U.escapa(tr("sendEmailBtn")) + "</a>" +
+            "</article>"
+          );
         }
-        return '<li class="apareix"><div class="xarxa xarxa--properament">' + contingut + "</div></li>";
-      }).join("");
-    }
 
-    var xarxesEnllacos = document.getElementById("xarxes-enllacos");
-    if (xarxesEnllacos && Array.isArray(C.xarxes.enllacosInteres)) {
-      xarxesEnllacos.innerHTML = C.xarxes.enllacosInteres.map(function (e) {
-        return (
-          '<li class="apareix">' +
-            '<a href="' + U.escapa(e.url) + '" target="_blank" rel="noopener noreferrer">' +
-              "<span>" + U.escapa(e.nom) + "</span>" +
-              '<span aria-hidden="true">↗</span>' +
-            "</a>" +
-          "</li>"
-        );
-      }).join("");
-    }
-  }
+        if (ct.adreca) {
+          var adrecaCompleta = [ct.adreca, [ct.codiPostal, ct.poblacio].filter(Boolean).join(" ")].filter(Boolean).join(" · ");
+          blocs.push(
+            '<article class="targeta contacte__bloc apareix">' +
+              '<div class="destacat__icona" aria-hidden="true">📍</div>' +
+              "<h3>" + U.escapa(tr("venueTitle")) + "</h3>" +
+              "<p>" + U.escapa(adrecaCompleta) + "</p>" +
+              (ct.mapaEnllac
+                ? '<a class="boto boto--secundari" href="' + U.escapa(ct.mapaEnllac) + '" target="_blank" rel="noopener noreferrer">' + U.escapa(tr("showMapBtn")) + "</a>"
+                : "") +
+            "</article>"
+          );
+        }
 
-  /* 8. Contacte */
-  if (C.contacte) {
-    var ct = C.contacte;
-    posaText("contacte-titol", ct.titol);
-    posaText("contacte-intro", ct.intro);
+        if (ct.telefon) {
+          blocs.push(
+            '<article class="targeta contacte__bloc apareix">' +
+              '<div class="destacat__icona" aria-hidden="true">📞</div>' +
+              "<h3>" + U.escapa(tr("phoneTitle")) + "</h3>" +
+              "<p>" + U.escapa(ct.telefon) + "</p>" +
+              '<a class="boto boto--secundari" href="tel:' + U.escapa(ct.telefon.replace(/\s+/g, "")) + '">' + U.escapa(tr("callUsBtn")) + "</a>" +
+            "</article>"
+          );
+        }
 
-    var contacteDades = document.getElementById("contacte-dades");
-    if (contacteDades) {
-      var blocs = [];
-
-      if (ct.correu) {
-        var assumpte = encodeURIComponent(ct.assumpteCorreu || "Contacte des de la web");
         blocs.push(
           '<article class="targeta contacte__bloc apareix">' +
-            '<div class="destacat__icona" aria-hidden="true">✉️</div>' +
-            "<h3>Correu electrònic</h3>" +
-            "<p>" + U.escapa(ct.correu) + "</p>" +
-            '<a class="boto" href="mailto:' + U.escapa(ct.correu) + "?subject=" + assumpte + '">Envia\'ns un correu</a>' +
+            '<div class="destacat__icona" aria-hidden="true">🏛️</div>' +
+            "<h3>" + U.escapa(tr("municipalRegTitle")) + "</h3>" +
+            "<p>" + U.escapa(tr("municipalRegText")) + "</p>" +
+            '<a class="boto boto--contorn" href="https://espaientitats.terrassa.cat/entitats/ent-cultural-el-porronet-de-terrassa/" target="_blank" rel="noopener noreferrer">' + U.escapa(tr("municipalRegBtn")) + "</a>" +
           "</article>"
         );
+
+        contacteDades.innerHTML = blocs.join("");
+        registraApareix(contacteDades, esCanviIdioma);
       }
-
-      if (ct.adreca) {
-        var adrecaCompleta = [ct.adreca, [ct.codiPostal, ct.poblacio].filter(Boolean).join(" ")].filter(Boolean).join(" · ");
-        blocs.push(
-          '<article class="targeta contacte__bloc apareix">' +
-            '<div class="destacat__icona" aria-hidden="true">📍</div>' +
-            "<h3>El nostre local</h3>" +
-            "<p>" + U.escapa(adrecaCompleta) + "</p>" +
-            (ct.mapaEnllac
-              ? '<a class="boto boto--secundari" href="' + U.escapa(ct.mapaEnllac) + '" target="_blank" rel="noopener noreferrer">Mostra al mapa ↗</a>'
-              : "") +
-          "</article>"
-        );
-      }
-
-      if (ct.telefon) {
-        blocs.push(
-          '<article class="targeta contacte__bloc apareix">' +
-            '<div class="destacat__icona" aria-hidden="true">📞</div>' +
-            "<h3>Telèfon</h3>" +
-            "<p>" + U.escapa(ct.telefon) + "</p>" +
-            '<a class="boto boto--secundari" href="tel:' + U.escapa(ct.telefon.replace(/\s+/g, "")) + '">Truca\'ns</a>' +
-          "</article>"
-        );
-      }
-
-      blocs.push(
-        '<article class="targeta contacte__bloc apareix">' +
-          '<div class="destacat__icona" aria-hidden="true">🏛️</div>' +
-          "<h3>Registre municipal</h3>" +
-          "<p>Inscrita al directori d'entitats culturals de l'Ajuntament de Terrassa com a entitat sense ànim de lucre.</p>" +
-          '<a class="boto boto--contorn" href="https://espaientitats.terrassa.cat/entitats/ent-cultural-el-porronet-de-terrassa/" target="_blank" rel="noopener noreferrer">Fitxa a Espai Entitats ↗</a>' +
-        "</article>"
-      );
-
-      contacteDades.innerHTML = blocs.join("");
     }
+
+    /* 9. Peu de pàgina */
+    if (C.peu) {
+      posaText("peu-text", C.peu.text);
+      posaText("peu-avis", C.peu.avisImatges);
+    }
+    posaText("peu-any", new Date().getFullYear());
   }
 
-  /* 9. Peu de pàgina */
-  if (C.peu) {
-    posaText("peu-text", C.peu.text);
-    posaText("peu-avis", C.peu.avisImatges);
-  }
-  posaText("peu-any", new Date().getFullYear());
-
-  /* 10. Animacions d'aparició i ressaltat de secció activa al menú */
+  /* ---------------- Observadors d'scroll i arrencada ---------------- */
   if ("IntersectionObserver" in window) {
-    var obsApareix = new IntersectionObserver(function (entrades) {
+    obsApareix = new IntersectionObserver(function (entrades) {
       entrades.forEach(function (e) {
         if (e.isIntersecting) {
           e.target.classList.add("es-visible");
@@ -425,17 +542,12 @@
       });
     }, { threshold: 0.12 });
 
-    document.querySelectorAll(".apareix").forEach(function (el) {
-      obsApareix.observe(el);
-    });
-
-    var enllacosMenu = document.querySelectorAll(".menu__enllac");
     var obsMenu = new IntersectionObserver(function (entrades) {
       entrades.forEach(function (e) {
         if (!e.isIntersecting) return;
-        var id = e.target.id;
-        enllacosMenu.forEach(function (a) {
-          a.classList.toggle("es-actiu", a.getAttribute("href") === "#" + id);
+        seccioActivaMenu = e.target.id;
+        document.querySelectorAll(".menu__enllac").forEach(function (a) {
+          a.classList.toggle("es-actiu", a.getAttribute("href") === "#" + seccioActivaMenu);
         });
       });
     }, { rootMargin: "-35% 0px -55% 0px" });
@@ -443,9 +555,18 @@
     document.querySelectorAll("main section[id]").forEach(function (sec) {
       obsMenu.observe(sec);
     });
-  } else {
-    document.querySelectorAll(".apareix").forEach(function (el) {
-      el.classList.add("es-visible");
+  }
+
+  var configInicial = I18N ? I18N.obteConfig() : (window.PORRONET_CONFIG || {});
+  inicialitzaMediaPortada(configInicial);
+  renderitzaPagina(false);
+  inicialitzat = true;
+
+  setInterval(actualitzaCompte, 1000);
+
+  if (I18N) {
+    I18N.enCanviar(function () {
+      renderitzaPagina(true);
     });
   }
 })();

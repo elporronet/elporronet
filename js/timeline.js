@@ -5,12 +5,14 @@
    - Scroll horitzontal (arrossegar amb ratolí, roda, teclat, botons i tàctil)
    - Animació suau de moviment lateral automàtic (amb botó de pausa)
    - Diàleg emergent amb fitxa de disfressa i carrossa i accés a la galeria
+   - Suport complet de canvi d'idioma en viu (CAT / ESP / ENG)
    ========================================================================= */
 
 (function () {
   "use strict";
 
   var cfg = (window.PORRONET_CONFIG && window.PORRONET_CONFIG.historia) || {};
+  var I18N = window.PORRONET_I18N;
   var utils = window.PORRONET_UTILS;
   var galeria = window.PORRONET_GALERIA;
 
@@ -29,13 +31,20 @@
 
   if (!finestra || !pista) return;
 
+  function tr(clau, vars) {
+    return I18N ? I18N.t(clau, vars) : "";
+  }
+
   var reduirMoviment = window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* Ordena les dades segons la configuració */
-  var dades = (window.PORRONET_CARNAVALS || []).slice().sort(function (a, b) {
-    return cfg.ordre === "descendent" ? (b.any - a.any) : (a.any - b.any);
-  });
+  var dades = [];
+  function carregaDades() {
+    var font = I18N ? I18N.obteCarnavals() : (window.PORRONET_CARNAVALS || []);
+    dades = font.slice().sort(function (a, b) {
+      return cfg.ordre === "descendent" ? (b.any - a.any) : (a.any - b.any);
+    });
+  }
 
   var usarProvisionals = cfg.imatgesProvisionals !== false;
   var mostrarFonts = cfg.mostrarFonts !== false;
@@ -55,29 +64,52 @@
 
   var indexDialegActual = -1;
   var origenFocusDialeg = null;
+  var obsTargetes = null;
 
   /* Construeix les etiquetes de distinció d'un any */
   function etiquetesHtml(item) {
     var html = [];
     var dist = item.distincions || [];
     if (dist.indexOf("premi") !== -1) {
-      html.push('<span class="etiqueta etiqueta--premi">🏆 ' + utils.escapa(item.resultat || "1r premi") + "</span>");
+      html.push('<span class="etiqueta etiqueta--premi">🏆 ' + utils.escapa(item.resultat || tr("firstPrize")) + "</span>");
     } else if (dist.indexOf("oficial") !== -1) {
-      html.push('<span class="etiqueta etiqueta--oficial">👑 ' + utils.escapa(item.resultat || "Comparsa oficial") + "</span>");
+      html.push('<span class="etiqueta etiqueta--oficial">👑 ' + utils.escapa(item.resultat || tr("officialTroupe")) + "</span>");
     } else if (item.resultat) {
       html.push('<span class="etiqueta">🎖️ ' + utils.escapa(item.resultat) + "</span>");
     }
     if (dist.indexOf("aniversari") !== -1) {
-      html.push('<span class="etiqueta etiqueta--aniversari">🎉 30è aniversari</span>');
+      html.push('<span class="etiqueta etiqueta--aniversari">🎉 ' + utils.escapa(tr("anniversary30")) + "</span>");
     }
     if (item.verificat === false) {
-      html.push('<span class="etiqueta etiqueta--pendent">Per completar</span>');
+      html.push('<span class="etiqueta etiqueta--pendent">' + utils.escapa(tr("toComplete")) + "</span>");
     }
     return html.join("");
   }
 
+  function actualitzaAriaControls() {
+    if (barraAnys) barraAnys.setAttribute("aria-label", tr("jumpYearAria"));
+    if (botoAnt) botoAnt.setAttribute("aria-label", tr("prevYearsAria"));
+    if (botoSeg) botoSeg.setAttribute("aria-label", tr("nextYearsAria"));
+    if (finestra) finestra.setAttribute("aria-label", tr("timelineRegionAria"));
+    actualitzaBotoPlay();
+
+    if (dialegAny) {
+      var botoTanca = dialegAny.querySelector("[data-tanca]");
+      if (botoTanca) botoTanca.setAttribute("aria-label", tr("closeAria"));
+      var navAnys = dialegAny.querySelector(".dialeg__nav");
+      if (navAnys) navAnys.setAttribute("aria-label", tr("yearNavAria"));
+      if (!dialegAny.open) {
+        if (dialegAnt) dialegAnt.textContent = tr("prevYearBtn");
+        if (dialegSeg) dialegSeg.textContent = tr("nextYearBtn");
+      }
+    }
+  }
+
   /* Renderitza els xips d'anys i les targetes de la línia cronològica */
-  function renderitzaCronologia() {
+  function renderitzaCronologia(mostrarImmediatament) {
+    carregaDades();
+    var scrollPrevi = finestra.scrollLeft;
+
     pista.innerHTML = "";
     barraAnys.innerHTML = "";
 
@@ -104,6 +136,7 @@
       /* 2. Element de la línia del temps */
       var li = document.createElement("li");
       var classesItem = ["cronologia__item"];
+      if (mostrarImmediatament) classesItem.push("es-visible");
       if (dist.indexOf("premi") !== -1) classesItem.push("cronologia__item--premi");
       else if (dist.indexOf("oficial") !== -1) classesItem.push("cronologia__item--oficial");
       if (item.tipus === "sense-rua") classesItem.push("cronologia__item--sense-rua");
@@ -113,17 +146,17 @@
 
       var numFotosReals = Array.isArray(item.galeria) ? item.galeria.length : 0;
       var textFotos = numFotosReals > 0
-        ? ("📷 " + numFotosReals + (numFotosReals === 1 ? " foto" : " fotos"))
-        : (imatges.length ? "🎨 Galeria visual" : "");
+        ? ("📷 " + numFotosReals + " " + (numFotosReals === 1 ? tr("photoSingular") : tr("photoPlural")))
+        : (imatges.length ? ("🎨 " + tr("visualGallery")) : "");
 
       var resumDetalls = "";
       if (item.tipus !== "fundacio" && item.tipus !== "sense-rua") {
-        var disf = item.disfressa && item.disfressa !== "Pendent de documentar."
+        var disf = !utils.esPendentDoc(item.disfressa)
           ? utils.trunca(item.disfressa, 58)
-          : "Pendent de documentar";
+          : tr("costumePendingShort");
         resumDetalls =
           '<div class="crono-targeta__detalls">' +
-          "<strong>Disfressa:</strong> " + utils.escapa(disf) +
+          "<strong>" + utils.escapa(tr("costumeShort")) + ":</strong> " + utils.escapa(disf) +
           "</div>";
       }
 
@@ -131,7 +164,7 @@
         '<div class="cronologia__node" aria-hidden="true">' + utils.escapa(item.any) + "</div>" +
         '<div class="cronologia__connector" aria-hidden="true"></div>' +
         '<button type="button" class="crono-targeta" aria-label="' +
-          utils.escapa(item.any + ": " + item.titol + ". Obre els detalls i la galeria") + '">' +
+          utils.escapa(tr("cardAria", { any: item.any, titol: item.titol })) + '">' +
           '<div class="crono-targeta__media">' +
             '<img src="' + portada + '" alt="" loading="lazy">' +
             '<div class="crono-targeta__insignia">' + etiquetesHtml(item) + "</div>" +
@@ -142,7 +175,7 @@
             '<p class="crono-targeta__resum">' + utils.escapa(item.resum || item.descripcio || "") + "</p>" +
             resumDetalls +
             '<span class="crono-targeta__accio">' +
-              "<span>Veure detalls i galeria</span>" +
+              "<span>" + utils.escapa(tr("viewDetailsGallery")) + "</span>" +
               '<span class="crono-targeta__fletxa" aria-hidden="true">→</span>' +
             "</span>" +
           "</div>" +
@@ -159,6 +192,21 @@
 
       pista.appendChild(li);
     });
+
+    if (!mostrarImmediatament && obsTargetes) {
+      pista.querySelectorAll(".cronologia__item").forEach(function (el) {
+        obsTargetes.observe(el);
+      });
+    } else if (!("IntersectionObserver" in window)) {
+      pista.querySelectorAll(".cronologia__item").forEach(function (el) {
+        el.classList.add("es-visible");
+      });
+    }
+
+    if (mostrarImmediatament) {
+      finestra.scrollLeft = scrollPrevi;
+    }
+    actualitzaEstatScroll();
   }
 
   /* Centra una targeta concreta dins de la finestra horitzontal */
@@ -202,7 +250,6 @@
     });
   }
 
-  /* Pausa temporal després d'una interacció manual de l'usuari */
   function pausaTemporalment() {
     var espera = Number(cfg.pausaDespresInteraccio) || 6000;
     pausaFins = Date.now() + espera;
@@ -213,12 +260,11 @@
     botoPlay.setAttribute("aria-pressed", autoActiu ? "true" : "false");
     botoPlay.setAttribute(
       "aria-label",
-      autoActiu ? "Atura el desplaçament automàtic" : "Reprèn el desplaçament automàtic"
+      autoActiu ? tr("pauseAutoAria") : tr("resumeAutoAria")
     );
     botoPlay.textContent = autoActiu ? "❚❚" : "▶";
   }
 
-  /* Bucle d'animació de moviment lateral suau */
   function bucleAutoDesplacament() {
     var dialegObert = (dialegAny && dialegAny.open) ||
       (document.getElementById("galeria") && document.getElementById("galeria").open);
@@ -262,7 +308,7 @@
 
     var metaParts = [];
     if (item.data) metaParts.push("<span>📅 " + utils.escapa(item.data) + "</span>");
-    if (item.edicio) metaParts.push("<span>" + utils.escapa(item.edicio + " Carnestoltes de Terrassa") + "</span>");
+    if (item.edicio) metaParts.push("<span>" + utils.escapa(item.edicio + " " + tr("editionSuffix")) + "</span>");
     var etiquetes = etiquetesHtml(item);
     if (etiquetes) metaParts.push(etiquetes);
 
@@ -271,12 +317,12 @@
       fitxaHtml =
         '<div class="dialeg__fitxa">' +
           "<div>" +
-            "<h4>👗 Disfressa</h4>" +
-            "<p>" + utils.escapa(item.disfressa || "Pendent de documentar.") + "</p>" +
+            "<h4>👗 " + utils.escapa(tr("costumeLabel")) + "</h4>" +
+            "<p>" + utils.escapa(item.disfressa || tr("pendingDoc")) + "</p>" +
           "</div>" +
           "<div>" +
-            "<h4>🚛 Carrossa i posada en escena</h4>" +
-            "<p>" + utils.escapa(item.carrossa || "Pendent de documentar.") + "</p>" +
+            "<h4>🚛 " + utils.escapa(tr("floatLabel")) + "</h4>" +
+            "<p>" + utils.escapa(item.carrossa || tr("pendingDoc")) + "</p>" +
           "</div>" +
         "</div>";
     }
@@ -284,32 +330,33 @@
     var galeriaHtml = "";
     if (imatges.length) {
       var miniaturaItems = imatges.map(function (imgObj, mIdx) {
+        var altText = imgObj.alt || tr("imageN", { n: mIdx + 1 });
         return (
           '<button type="button" class="miniatura" data-galeria-idx="' + mIdx + '" ' +
-          'aria-label="' + utils.escapa("Amplia a pantalla completa: " + (imgObj.alt || ("Imatge " + (mIdx + 1)))) + '">' +
+          'aria-label="' + utils.escapa(tr("zoomImageAria", { alt: altText })) + '">' +
             '<img src="' + imgObj.src + '" alt="' + utils.escapa(imgObj.alt || "") + '">' +
           "</button>"
         );
       }).join("");
 
       var avisProvisional = imatges[0].provisional
-        ? '<p class="avis" style="text-align:left;margin-top:.5rem">Aquestes làmines són provisionals fins que s\'hi incorporin les fotografies de l\'arxiu de l\'entitat.</p>'
+        ? '<p class="avis" style="text-align:left;margin-top:.5rem">' + utils.escapa(tr("provisionalNotice")) + "</p>"
         : "";
 
       galeriaHtml =
-        '<h4 class="dialeg__seccio-titol">Galeria en pantalla</h4>' +
+        '<h4 class="dialeg__seccio-titol">' + utils.escapa(tr("screenGalleryTitle")) + "</h4>" +
         '<div class="dialeg__miniatures">' + miniaturaItems + "</div>" +
         avisProvisional +
         '<div style="display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem">' +
-          '<button type="button" class="boto boto--contorn" data-obre-galeria>🔍 Obre la galeria a pantalla completa (' + imatges.length + ")</button>" +
+          '<button type="button" class="boto boto--contorn" data-obre-galeria>' + utils.escapa(tr("openFullscreenGallery", { n: imatges.length })) + "</button>" +
           (item.galeriaExterna
-            ? '<a class="boto boto--vermell" href="' + utils.escapa(item.galeriaExterna) + '" target="_blank" rel="noopener noreferrer">📸 Reportatge fotogràfic extern ↗</a>'
+            ? '<a class="boto boto--vermell" href="' + utils.escapa(item.galeriaExterna) + '" target="_blank" rel="noopener noreferrer">' + utils.escapa(tr("externalPhotoReport")) + "</a>"
             : "") +
         "</div>";
     } else if (item.galeriaExterna) {
       galeriaHtml =
         '<p style="margin-top:1.25rem">' +
-          '<a class="boto boto--vermell" href="' + utils.escapa(item.galeriaExterna) + '" target="_blank" rel="noopener noreferrer">📸 Veure reportatge fotogràfic extern ↗</a>' +
+          '<a class="boto boto--vermell" href="' + utils.escapa(item.galeriaExterna) + '" target="_blank" rel="noopener noreferrer">' + utils.escapa(tr("viewExternalPhotoReport")) + "</a>" +
         "</p>";
     }
 
@@ -321,7 +368,7 @@
       }).join("");
       fontsHtml =
         '<div class="dialeg__fonts">' +
-          '<h4 class="dialeg__seccio-titol">Fonts documentals</h4>' +
+          '<h4 class="dialeg__seccio-titol">' + utils.escapa(tr("sourcesTitle")) + "</h4>" +
           "<ul>" + llistaFonts + "</ul>" +
         "</div>";
     }
@@ -339,7 +386,6 @@
         fontsHtml +
       "</div>";
 
-    /* Connecta les miniatures amb la galeria de pantalla completa */
     dialegContingut.querySelectorAll("[data-galeria-idx]").forEach(function (botoMin) {
       botoMin.addEventListener("click", function () {
         var i = Number(botoMin.getAttribute("data-galeria-idx")) || 0;
@@ -353,14 +399,13 @@
       });
     }
 
-    /* Botons d'any anterior i següent */
     if (dialegAnt) {
       dialegAnt.disabled = idx <= 0;
-      dialegAnt.textContent = idx > 0 ? ("‹ " + dades[idx - 1].any) : "‹ Any anterior";
+      dialegAnt.textContent = idx > 0 ? ("‹ " + dades[idx - 1].any) : tr("prevYearBtn");
     }
     if (dialegSeg) {
       dialegSeg.disabled = idx >= dades.length - 1;
-      dialegSeg.textContent = idx < dades.length - 1 ? (dades[idx + 1].any + " ›") : "Any següent ›";
+      dialegSeg.textContent = idx < dades.length - 1 ? (dades[idx + 1].any + " ›") : tr("nextYearBtn");
     }
 
     if (typeof dialegAny.showModal === "function") {
@@ -388,7 +433,6 @@
   function configuraEsdeveniments() {
     finestra.addEventListener("scroll", actualitzaEstatScroll, { passive: true });
 
-    /* Botons laterals i play/pausa */
     var pasLateral = function () {
       return Math.max(300, Math.round(finestra.clientWidth * 0.72));
     };
@@ -413,11 +457,9 @@
       });
     }
 
-    /* Pausa en passar el ratolí per sobre */
     finestra.addEventListener("mouseenter", function () { ratoliSobre = true; });
     finestra.addEventListener("mouseleave", function () { ratoliSobre = false; });
 
-    /* Arrossegar amb ratolí (drag-to-scroll) */
     finestra.addEventListener("mousedown", function (ev) {
       if (ev.button !== 0) return;
       arrossegant = true;
@@ -442,7 +484,6 @@
       setTimeout(function () { haArrossegat = false; }, 40);
     });
 
-    /* Roda del ratolí → moviment horitzontal quan hi ha recorregut */
     finestra.addEventListener("wheel", function (ev) {
       if (Math.abs(ev.deltaY) <= Math.abs(ev.deltaX)) {
         pausaTemporalment();
@@ -458,7 +499,6 @@
       }
     }, { passive: false });
 
-    /* Fletxes del teclat sobre la finestra de la cronologia */
     finestra.addEventListener("keydown", function (ev) {
       if (ev.key === "ArrowRight") {
         ev.preventDefault();
@@ -471,7 +511,6 @@
       }
     });
 
-    /* Diàleg d'any: tancar, clicar fora i navegar entre anys */
     if (dialegAny) {
       var botoTanca = dialegAny.querySelector("[data-tanca]");
       if (botoTanca) botoTanca.addEventListener("click", tancaDialegAny);
@@ -504,9 +543,8 @@
       });
     }
 
-    /* Aparició progressiva de cada targeta i detecció de visibilitat */
     if ("IntersectionObserver" in window) {
-      var obsTargetes = new IntersectionObserver(function (entrades) {
+      obsTargetes = new IntersectionObserver(function (entrades) {
         entrades.forEach(function (e) {
           if (e.isIntersecting) {
             e.target.classList.add("es-visible");
@@ -515,10 +553,6 @@
         });
       }, { root: finestra, threshold: 0.12 });
 
-      pista.querySelectorAll(".cronologia__item").forEach(function (el) {
-        obsTargetes.observe(el);
-      });
-
       var obsSeccio = new IntersectionObserver(function (entrades) {
         entrades.forEach(function (e) {
           cronologiaEnPantalla = e.isIntersecting;
@@ -526,16 +560,24 @@
       }, { threshold: 0.2 });
       obsSeccio.observe(finestra);
     } else {
-      pista.querySelectorAll(".cronologia__item").forEach(function (el) {
-        el.classList.add("es-visible");
-      });
       cronologiaEnPantalla = true;
     }
   }
 
   /* Inicialització */
-  renderitzaCronologia();
   configuraEsdeveniments();
+  actualitzaAriaControls();
+  renderitzaCronologia(false);
+
+  if (I18N) {
+    I18N.enCanviar(function () {
+      actualitzaAriaControls();
+      renderitzaCronologia(true);
+      if (dialegAny && dialegAny.open && indexDialegActual >= 0) {
+        obreDialegAny(indexDialegActual, null);
+      }
+    });
+  }
 
   window.addEventListener("load", function () {
     if (cfg.iniciarAlFinal) {
@@ -547,7 +589,6 @@
 
   window.requestAnimationFrame(bucleAutoDesplacament);
 
-  /* Exposa l'obertura d'un any per si s'hi enllaça des d'una altra secció */
   window.PORRONET_CRONOLOGIA = {
     obreAny: function (anyNumeric) {
       var idx = dades.findIndex(function (d) { return Number(d.any) === Number(anyNumeric); });

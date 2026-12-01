@@ -1,11 +1,18 @@
 /* =========================================================================
    EL PORRONET · UTILITATS COMUNES
    Funcions d'ajuda per al DOM, icones de xarxes socials i generador
-   d'il·lustracions SVG provisionals amb la paleta corporativa.
+   d'il·lustracions SVG provisionals amb la paleta corporativa i suport i18n.
    ========================================================================= */
 
 (function () {
   "use strict";
+
+  function tr(clau, vars, defecte) {
+    if (window.PORRONET_I18N && typeof window.PORRONET_I18N.t === "function") {
+      return window.PORRONET_I18N.t(clau, vars);
+    }
+    return defecte || "";
+  }
 
   function escapa(text) {
     if (text === null || text === undefined) return "";
@@ -25,6 +32,16 @@
     var net = String(text || "").trim();
     if (net.length <= max) return net;
     return net.slice(0, max - 1).trimEnd() + "…";
+  }
+
+  function esPendentDoc(text) {
+    if (!text) return true;
+    var s = String(text).trim().toLowerCase();
+    return (
+      s === "pendent de documentar." ||
+      s === "pendiente de documentar." ||
+      s === "pending documentation."
+    );
   }
 
   /* Divideix un text en línies curtes per incrustar-lo dins d'un SVG */
@@ -52,8 +69,7 @@
     return linies;
   }
 
-  /* Llegeix els colors actuals de css/variables.css perquè fins i tot les
-     il·lustracions SVG generades respectin qualsevol canvi de paràmetres */
+  /* Llegeix els colors actuals de css/variables.css */
   function llegeixPaleta() {
     var estils = getComputedStyle(document.documentElement);
     function v(nom, defecte) {
@@ -69,7 +85,6 @@
     };
   }
 
-  /* Codifica una cadena SVG com a data URI compatible amb UTF-8 i emojis */
   function svgADataUri(svg) {
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
@@ -94,10 +109,10 @@
       return '<tspan x="400" dy="' + (idx === 0 ? "0" : "28") + '">' + escapaXml(l) + "</tspan>";
     }).join("");
 
-    var etiquetaSuperior = escapaXml(opcions.subtitol || "CARNESTOLTES DE TERRASSA");
+    var etiquetaSuperior = escapaXml(opcions.subtitol || tr("svgDefaultSubtitle", null, "CARNESTOLTES DE TERRASSA"));
     var icona = escapaXml(opcions.icona || "🎭");
     var any = escapaXml(opcions.any || "");
-    var notaProvisional = escapaXml("Il·lustració provisional · El Porronet");
+    var notaProvisional = escapaXml(tr("svgProvisionalNote", null, "Il·lustració provisional · El Porronet"));
 
     var svg =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520">' +
@@ -110,30 +125,23 @@
       '<rect width="800" height="520" fill="url(#ratlles)"/>' +
       '<rect x="20" y="20" width="760" height="480" rx="22" fill="' + fons + '" fill-opacity="0.88" stroke="' + marc + '" stroke-width="6"/>' +
       '<rect x="34" y="34" width="732" height="12" rx="6" fill="' + accent + '"/>' +
-      /* Confeti */
       '<circle cx="88" cy="96" r="10" fill="' + p.groc + '"/>' +
       '<circle cx="716" cy="108" r="12" fill="' + p.blanc + '" opacity="0.85"/>' +
       '<rect x="112" y="400" width="22" height="10" rx="3" transform="rotate(-25 123 405)" fill="' + p.taronja + '"/>' +
       '<rect x="676" y="392" width="22" height="10" rx="3" transform="rotate(28 687 397)" fill="' + p.groc + '"/>' +
-      /* Capçalera amb any i icona */
       '<rect x="275" y="62" width="250" height="62" rx="31" fill="' + p.groc + '" stroke="' + p.negre + '" stroke-width="4"/>' +
       '<text x="400" y="105" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="38" fill="' + p.negre + '">' + icona + "  " + any + "</text>" +
-      /* Subtítol */
       '<text x="400" y="158" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="16" letter-spacing="3" fill="' + marc + '">' + etiquetaSuperior + "</text>" +
-      /* Títol comparsa */
       '<text x="400" y="218" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="40" fill="' + p.blanc + '" stroke="' + p.negre + '" stroke-width="1.5">' + titolTspans + "</text>" +
-      /* Caixa de detall */
       '<rect x="90" y="292" width="620" height="132" rx="16" fill="' + p.blanc + '" fill-opacity="0.12" stroke="' + marc + '" stroke-width="2" stroke-dasharray="8 6"/>' +
       '<text x="400" y="338" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="21" fill="' + textClar + '">' + detallTspans + "</text>" +
-      /* Peu provisional */
       '<text x="400" y="472" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="14" fill="' + marc + '" opacity="0.85">' + notaProvisional + "</text>" +
       "</svg>";
 
     return svgADataUri(svg);
   }
 
-  /* Obté la llista d'imatges d'un any: si té fotos reals les retorna;
-     si no en té i imatgesProvisionals és actiu, genera làmines temàtiques */
+  /* Obté la llista d'imatges d'un any (fotos reals o làmines provisionals traduïdes) */
   function obteGaleriaAny(item, usarProvisionals) {
     if (Array.isArray(item.galeria) && item.galeria.length > 0) {
       return item.galeria.map(function (f) {
@@ -147,18 +155,19 @@
     }
     if (!usarProvisionals) return [];
 
+    var vars = { titol: item.titol, any: item.any };
     var lamines = [
       {
         src: creaLaminaSvg({
           any: item.any,
           icona: item.icona || "🎭",
-          subtitol: item.resultat ? item.resultat.toUpperCase() : "CARNESTOLTES DE TERRASSA",
+          subtitol: item.resultat ? item.resultat.toUpperCase() : tr("svgDefaultSubtitle", null, "CARNESTOLTES DE TERRASSA"),
           titol: item.titol,
           detall: item.resum || item.descripcio || "",
           variant: 0
         }),
-        alt: "Làmina commemorativa de «" + item.titol + "» (" + item.any + ")",
-        credit: "Il·lustració provisional (pendent d'afegir fotos de l'arxiu de l'entitat)",
+        alt: tr("svgPlate1Alt", vars, "Làmina de «" + item.titol + "» (" + item.any + ")"),
+        credit: tr("svgPlate1Credit", vars, "Il·lustració provisional"),
         provisional: true
       }
     ];
@@ -168,26 +177,26 @@
         src: creaLaminaSvg({
           any: item.any,
           icona: "👗",
-          subtitol: "LA DISFRESSA · " + item.any,
+          subtitol: tr("svgCostumeHeader", vars, "LA DISFRESSA · " + item.any),
           titol: item.titol,
-          detall: item.disfressa || "Vestuari artesanal preparat per la colla al local.",
+          detall: !esPendentDoc(item.disfressa) ? item.disfressa : tr("svgCostumeFallback", vars, ""),
           variant: 1
         }),
-        alt: "Fitxa visual de la disfressa de «" + item.titol + "» (" + item.any + ")",
-        credit: "Fitxa visual de la disfressa · Il·lustració provisional",
+        alt: tr("svgCostumeAlt", vars, ""),
+        credit: tr("svgCostumeCredit", vars, ""),
         provisional: true
       });
       lamines.push({
         src: creaLaminaSvg({
           any: item.any,
           icona: "🚛",
-          subtitol: "LA CARROSSA · " + item.any,
+          subtitol: tr("svgFloatHeader", vars, "LA CARROSSA · " + item.any),
           titol: item.titol,
-          detall: item.carrossa || "Carrossa i posada en escena a la rua adulta de Terrassa.",
+          detall: !esPendentDoc(item.carrossa) ? item.carrossa : tr("svgFloatFallback", vars, ""),
           variant: 2
         }),
-        alt: "Fitxa visual de la carrossa de «" + item.titol + "» (" + item.any + ")",
-        credit: "Fitxa visual de la carrossa · Il·lustració provisional",
+        alt: tr("svgFloatAlt", vars, ""),
+        credit: tr("svgFloatCredit", vars, ""),
         provisional: true
       });
     }
@@ -219,6 +228,7 @@
   window.PORRONET_UTILS = {
     escapa: escapa,
     trunca: trunca,
+    esPendentDoc: esPendentDoc,
     obteGaleriaAny: obteGaleriaAny,
     iconaXarxa: iconaXarxa
   };
