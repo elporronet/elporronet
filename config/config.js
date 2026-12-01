@@ -37,8 +37,8 @@ window.PORRONET_CONFIG = {
     botoPrincipal: { text: "Què preparem per al 2027?", enllac: "#carnaval" },
     botoSecundari: { text: "Descobreix la nostra història", enllac: "#historia" },
     videoFons: {
-      webm: "assets/video/hero.webm",
-      mp4: "assets/video/hero.mp4",
+      mp4: "assets/video/hero.mp4?v=2",
+      webm: "assets/video/hero.webm?v=2",
       poster: "assets/img/hero-poster.png"
     },
     imatgeFons: ""          // alternativa estàtica si es deixa videoFons buit

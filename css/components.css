@@ -195,6 +195,8 @@
   object-fit: cover;
   object-position: center bottom;
   display: block;
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 @media (max-width: 768px) {
   .hero__video { object-position: 78% bottom; }
@@ -214,11 +216,12 @@
   width: 10px; height: 16px;
   border-radius: 2px;
   opacity: .9;
+  will-change: transform;
   animation: confeti-cau linear infinite;
 }
 @keyframes confeti-cau {
-  0% { transform: translateY(-20px) rotate(0); }
-  100% { transform: translateY(110vh) rotate(720deg); }
+  0% { transform: translate3d(0, -20px, 0) rotate(0deg); }
+  100% { transform: translate3d(0, 110vh, 0) rotate(720deg); }
 }
 
 .hero__contingut { padding-block: var(--espai-xl); }
