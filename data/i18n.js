@@ -139,6 +139,30 @@
       comingSoon: "Properament",
       usefulLinksTitle: "Enllaços d'interès",
 
+      triviaEyebrow: "Posa't a prova",
+      triviaStartTitle: "Què en saps d'El Porronet i el Carnestoltes?",
+      triviaStartDesc: "Respon totes les preguntes triant l'única resposta correcta de cada una. Quan acabis, descobriràs quin grau d'esperit porroner tens!",
+      triviaStatQuestions: "preguntes",
+      triviaStatOptions: "opcions",
+      triviaStatCorrect: "correcta",
+      triviaStartBtn: "Comença el Trivial",
+      triviaQuestionOf: "Pregunta {current} de {total}",
+      triviaOptionsAria: "Opcions de resposta",
+      triviaPrevBtn: "‹ Anterior",
+      triviaNextBtn: "Següent ›",
+      triviaFinishBtn: "Veure el resultat",
+      triviaGoMissingBtn: "Pregunta pendent ›",
+      triviaAnsweredCount: "{answered} de {total} respostes",
+      triviaStepsAria: "Navegació entre preguntes",
+      triviaJumpQuestionAria: "Ves a la pregunta {n}",
+      triviaScoreLabel: "{score} encerts de {total} ({pct}%)",
+      triviaPlayAgainBtn: "Torna a jugar",
+      triviaShowReviewBtn: "Revisa les respostes",
+      triviaHideReviewBtn: "Amaga la revisió",
+      triviaReviewTitle: "Repàs de les 20 preguntes",
+      triviaYourAnswer: "La teva resposta",
+      triviaCorrectAnswer: "Resposta correcta",
+
       contactEyebrow: "Parlem?",
       emailTitle: "Correu electrònic",
       sendEmailBtn: "Envia'ns un correu",
@@ -238,6 +262,30 @@
       socialEyebrow: "Redes sociales",
       comingSoon: "Próximamente",
       usefulLinksTitle: "Enlaces de interés",
+
+      triviaEyebrow: "Ponte a prueba",
+      triviaStartTitle: "¿Cuánto sabes de El Porronet y el Carnaval?",
+      triviaStartDesc: "Responde todas las preguntas eligiendo la única opción correcta de cada una. Al finalizar, descubrirás tu nivel de espíritu porronero.",
+      triviaStatQuestions: "preguntas",
+      triviaStatOptions: "opciones",
+      triviaStatCorrect: "correcta",
+      triviaStartBtn: "Empezar el Trivial",
+      triviaQuestionOf: "Pregunta {current} de {total}",
+      triviaOptionsAria: "Opciones de respuesta",
+      triviaPrevBtn: "‹ Anterior",
+      triviaNextBtn: "Siguiente ›",
+      triviaFinishBtn: "Ver el resultado",
+      triviaGoMissingBtn: "Pregunta pendiente ›",
+      triviaAnsweredCount: "{answered} de {total} respondidas",
+      triviaStepsAria: "Navegación entre preguntas",
+      triviaJumpQuestionAria: "Ir a la pregunta {n}",
+      triviaScoreLabel: "{score} aciertos de {total} ({pct}%)",
+      triviaPlayAgainBtn: "Volver a jugar",
+      triviaShowReviewBtn: "Revisar respuestas",
+      triviaHideReviewBtn: "Ocultar revisión",
+      triviaReviewTitle: "Repaso de las 20 preguntas",
+      triviaYourAnswer: "Tu respuesta",
+      triviaCorrectAnswer: "Respuesta correcta",
 
       contactEyebrow: "¿Hablamos?",
       emailTitle: "Correo electrónico",
@@ -339,6 +387,30 @@
       comingSoon: "Coming soon",
       usefulLinksTitle: "Useful links",
 
+      triviaEyebrow: "Test your knowledge",
+      triviaStartTitle: "How well do you know El Porronet & Terrassa Carnival?",
+      triviaStartDesc: "Answer all 20 questions by picking the single correct option for each. Once you finish, you'll get your final score and Carnival rank!",
+      triviaStatQuestions: "questions",
+      triviaStatOptions: "answers",
+      triviaStatCorrect: "correct",
+      triviaStartBtn: "Start the Trivia",
+      triviaQuestionOf: "Question {current} of {total}",
+      triviaOptionsAria: "Answer options",
+      triviaPrevBtn: "‹ Previous",
+      triviaNextBtn: "Next ›",
+      triviaFinishBtn: "See final result",
+      triviaGoMissingBtn: "Unanswered question ›",
+      triviaAnsweredCount: "{answered} of {total} answered",
+      triviaStepsAria: "Question navigation",
+      triviaJumpQuestionAria: "Go to question {n}",
+      triviaScoreLabel: "{score} correct out of {total} ({pct}%)",
+      triviaPlayAgainBtn: "Play again",
+      triviaShowReviewBtn: "Review answers",
+      triviaHideReviewBtn: "Hide review",
+      triviaReviewTitle: "Review of all 20 questions",
+      triviaYourAnswer: "Your answer",
+      triviaCorrectAnswer: "Correct answer",
+
       contactEyebrow: "Let's talk!",
       emailTitle: "Email",
       sendEmailBtn: "Send us an email",
@@ -361,6 +433,7 @@
         { id: "carnaval", text: "Carnaval 2027" },
         { id: "qui-som", text: "Quiénes somos" },
         { id: "historia", text: "Nuestra historia" },
+        { id: "trivia", text: "Trivial" },
         { id: "xarxes", text: "Redes" },
         { id: "contacte", text: "Contacto" }
       ],
@@ -421,6 +494,10 @@
         titol: "Nuestra historia",
         intro: "Desliza la línea del tiempo, elige un año y descubre qué disfraz y qué carroza llevamos. Haz clic en cualquier tarjeta para ver todos los detalles y la galería."
       },
+      trivia: {
+        titol: "Trivial porronero y del Carnaval",
+        intro: "¿Crees que conoces bien El Porronet y el Carnaval de Terrassa? ¡Ponte a prueba con 20 preguntas basadas en nuestra historia y los medios locales!"
+      },
       xarxes: {
         titol: "Síguenos",
         intro: "Fotos, vídeos, ensayos y toda la previa de la rúa. ¡Únete a la familia porronera!",
@@ -447,6 +524,7 @@
         { id: "carnaval", text: "Carnival 2027" },
         { id: "qui-som", text: "About us" },
         { id: "historia", text: "Our history" },
+        { id: "trivia", text: "Trivia" },
         { id: "xarxes", text: "Social" },
         { id: "contacte", text: "Contact" }
       ],
@@ -506,6 +584,10 @@
       historia: {
         titol: "Our history",
         intro: "Slide along the horizontal timeline, pick a year, and discover what costume and float we brought to the streets. Click any card for full details and the gallery."
+      },
+      trivia: {
+        titol: "Porronet & Terrassa Carnival Trivia",
+        intro: "Think you know El Porronet and the Terrassa Carnival inside out? Challenge yourself with 20 questions drawn from our history and local Terrassa media!"
       },
       xarxes: {
         titol: "Follow us",
@@ -905,6 +987,7 @@
     }
     if (tr.quiSom) resultat.quiSom = Object.assign({}, base.quiSom, tr.quiSom);
     if (tr.historia) resultat.historia = Object.assign({}, base.historia, tr.historia);
+    if (tr.trivia) resultat.trivia = Object.assign({}, base.trivia, tr.trivia);
     if (tr.xarxes) {
       resultat.xarxes = Object.assign({}, base.xarxes, {
         titol: tr.xarxes.titol,

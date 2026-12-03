@@ -417,6 +417,12 @@
       posaText("historia-intro", C.historia.intro);
     }
 
+    /* 6b. Capçalera de la secció del Trivial */
+    if (C.trivia) {
+      posaText("trivia-titol", C.trivia.titol);
+      posaText("trivia-intro", C.trivia.intro);
+    }
+
     /* 7. Xarxes socials i enllaços d'interès */
     if (C.xarxes) {
       posaText("xarxes-titol", C.xarxes.titol);

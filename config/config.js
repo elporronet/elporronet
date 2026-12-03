@@ -31,6 +31,7 @@ window.PORRONET_CONFIG = {
     { id: "carnaval", text: "Carnaval 2027" },
     { id: "qui-som", text: "Qui som" },
     { id: "historia", text: "La nostra història" },
+    { id: "trivia", text: "Trivial" },
     { id: "xarxes", text: "Xarxes" },
     { id: "contacte", text: "Contacte" }
   ],
@@ -119,6 +120,12 @@ window.PORRONET_CONFIG = {
     iniciarAlFinal: false,           // true = la línia comença mostrant l'any més recent
     imatgesProvisionals: true,       // genera il·lustracions provisionals si un any no té fotos
     mostrarFonts: true               // mostra les fonts d'informació a cada diàleg
+  },
+
+  /* ---------- Trivial del Carnestoltes i El Porronet ---------- */
+  trivia: {
+    titol: "Trivial porroner i del Carnestoltes",
+    intro: "Creus que coneixes bé El Porronet i el Carnestoltes de Terrassa? Posa't a prova amb 20 preguntes tretes de la nostra història i dels mitjans locals!"
   },
 
   /* ---------- Xarxes socials ---------- */

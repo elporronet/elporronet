@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/timeline.css">
+  <link rel="stylesheet" href="css/trivia.css">
 </head>
 <body>
   <a class="salta-contingut" href="#contingut" data-i18n="skipContent">Salta al contingut</a>
@@ -149,6 +150,18 @@
       </div>
     </section>
 
+    <!-- ===================== TRIVIAL ===================== -->
+    <section class="seccio seccio--trivia" id="trivia" aria-labelledby="trivia-titol">
+      <div class="contenidor">
+        <header class="seccio__capcalera">
+          <p class="seccio__avantitol" data-i18n="triviaEyebrow">Posa't a prova</p>
+          <h2 class="seccio__titol" id="trivia-titol"></h2>
+          <p class="seccio__subtitol" id="trivia-intro"></p>
+        </header>
+        <div class="trivia-marc" id="trivia-joc"></div>
+      </div>
+    </section>
+
     <!-- ===================== XARXES SOCIALS ===================== -->
     <section class="seccio seccio--xarxes" id="xarxes" aria-labelledby="xarxes-titol">
       <div class="contenidor">
@@ -222,11 +235,13 @@
   <!-- Configuració i dades (editables) -->
   <script src="config/config.js"></script>
   <script src="data/carnavals.js"></script>
+  <script src="data/trivia.js"></script>
   <script src="data/i18n.js"></script>
   <!-- Lògica -->
   <script src="js/utils.js"></script>
   <script src="js/galeria.js"></script>
   <script src="js/timeline.js"></script>
+  <script src="js/trivia.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

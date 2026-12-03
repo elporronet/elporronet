@@ -159,16 +159,17 @@
 .menu__enllac {
   display: block;
   position: relative;
-  padding: var(--espai-s) var(--espai-m);
+  padding: var(--espai-s) .8rem;
   color: var(--menu-text);
   text-decoration: none;
   font-weight: 800;
+  white-space: nowrap;
   border-radius: var(--radi-rodo);
 }
 .menu__enllac::after {
   content: "";
   position: absolute;
-  left: var(--espai-m); right: var(--espai-m); bottom: 2px;
+  left: .8rem; right: .8rem; bottom: 2px;
   height: 3px;
   background: var(--menu-subratllat);
   border-radius: 2px;
@@ -209,7 +210,7 @@
 .menu-boto[aria-expanded="true"] .menu-boto__barres::before { transform: translateY(7px) rotate(45deg); }
 .menu-boto[aria-expanded="true"] .menu-boto__barres::after { transform: translateY(-7px) rotate(-45deg); }
 
-@media (max-width: 860px) {
+@media (max-width: 960px) {
   .menu-boto { display: block; }
   .menu {
     position: absolute;
